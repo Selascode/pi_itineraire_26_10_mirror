@@ -1,11 +1,10 @@
 ##################################################
 #               IMU PARAMETERS
 ##################################################
-ACCEL_RANGE = ...                    # Plage de mesure de l'accéléromètre (g)
-ACCEL_FREQ = ...                  # Fréquence d'échantillonnage de l'accéléromètre (Hz)  
-GYRO_RANGE = ...                   # Plage de mesure du gyroscope (dps)
-GYRO_FREQ = ...                   # Fréquence d'échantillonnage du gyroscope (Hz)
-
+ACCEL_RANGE = 2                   # Plage de mesure de l'accéléromètre (g)
+ACCEL_FREQ = 104                  # Fréquence d'échantillonnage de l'accéléromètre (Hz)  
+GYRO_RANGE = 500                   # Plage de mesure du gyroscope (dps)
+GYRO_FREQ = 104                   # Fréquence d'échantillonnage du gyroscope (Hz)
 
 ##################################################
 #               LIDAR PARAMETERS
