@@ -22,29 +22,62 @@ SQUARE_SIZE = 20 # Taille du carré en mm
 #====================================
 
 # Adresses I2C et USB des composants
-LSM6DSO_ADDR = ...               # Adresse I2C du capteur LSM6DSO (Accéléromètre/Gyroscope)
-LIS3MDL_ADDR = ...               # Adresse I2C du capteur LIS3MDL (Magnétomètre)
+LSM6DSO_ADDR = 0x6b               # Adresse I2C du capteur LSM6DSO (Accéléromètre/Gyroscope)
+LIS3MDL_ADDR = 0x1e               # Adresse I2C du capteur LIS3MDL (Magnétomètre)
 
 # Constantes des registres de configuration de l'IMU
-CTRL1_XL = ...                   # Registre de configuration de l'accéléromètre
-CTRL2_G = ...                    # Registre de configuration du gyroscope
-OUTX_L_A = ...                   # Registre de lecture de l'accéléromètre
-OUTX_L_G = ...                   # Registre de lecture du gyroscope
+CTRL1_XL = 0x10                   # Registre de configuration de l'accéléromètre
+CTRL2_G = 0x11                    # Registre de configuration du gyroscope
+OUTX_L_A = 0x28                   # Registre de lecture de l'accéléromètre
+OUTX_L_G = 0x22                   # Registre de lecture du gyroscope
 
 # Mappages des fréquences (Hz) pour l'accéléromètre
-CONFIG_XL_FREQ = ...
+CONFIG_XL_FREQ = {12.5 : 0b0001, 26 : 0b0010, 52 : 0b0011, 104 : 0b0100, 208 : 0b0101, 416 : 0b0110, 833 : 0b0111, 1660 : 0b1000, 3330 : 0b1001, 6660 : 0b1010}
 
 # Mappages des plages (full-scale range) pour l'accéléromètre
-CONFIG_XL_RANGE = ...
+CONFIG_XL_RANGE = {2 : 0b00, 4 : 0b10, 8 : 0b11, 16 : 0b01}
 
 # Sensibilités des capteurs pour conversion des données brutes en unités physiques
-CONFIG_XL_SENSITIVITY = ...
+CONFIG_XL_SENSITIVITY = {2 : 0.061, 4 : 0.122, 8 : 0.244, 16 : 0.488} 
 
 # Mappages des fréquences (Hz) pour le gyroscope
-CONFIG_G_FREQ = ...
+CONFIG_G_FREQ = {12.5 : 0b0001, 26 : 0b0010, 52 : 0b0011, 104 : 0b0100, 208 : 0b0101, 416 : 0b0110, 833 : 0b0111, 1660 : 0b1000, 3330 : 0b1001, 6660 : 0b1010}
 
 # Mappages des plages (full-scale range) pour le gyroscope
-CONFIG_G_RANGE = ...
+CONFIG_G_RANGE = {250 : 0b00, 500 : 0b01, 1000 : 0b10, 2000 : 0b11}
 
 # Sensibilités des capteurs pour conversion des données brutes en unités physiques
-CONFIG_G_SENSITIVITY = ...
+CONFIG_G_SENSITIVITY = {250 : 8.75, 500 : 17.50, 1000 : 35.00, 2000 : 70.00}
+##################################
+#  Constantes GNSS
+#################################
+# Adresses I2C et USB des composants
+GNSS_DEVICE_ADDR = 0x20           # Adresse I2C du module GNSS
+LCD_DEVICE_ADDR = 0x27             # Adresse I2C de l'écran LCD
+
+# Constantes des registres du GNSS
+I2C_START_GET = 29
+I2C_ID = 30
+I2C_DATA_LEN_H = 31
+I2C_DATA_LEN_L = 32
+I2C_ALL_DATA = 33
+I2C_GNSS_MODE = 34
+I2C_SLEEP_MODE = 35
+
+# Mode de sélection des satellites GNSS
+GPS = 1
+BEIDOU = 2
+GPS_BEIDOU = 3
+GLONASS = 4
+GPS_GLONASS = 5
+BEIDOU_GLONASS = 6
+GPS_BEIDOU_GLONASS = 7
+
+GNSS_MODES = {'gps':GPS,
+              'beidou':BEIDOU,
+              'glonass':GLONASS,
+              'gps_beidou':GPS_BEIDOU,
+              'gps_glonass':GPS_GLONASS,
+              'beidou_glonass':BEIDOU_GLONASS,
+              'gps_beidou_glonass':GPS_BEIDOU_GLONASS
+            }

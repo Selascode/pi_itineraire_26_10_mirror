@@ -13,9 +13,8 @@ def gyroscope_configuration(gyro_range, gyro_freq):
     Résultat : l'octet à écrire dans le registre CTRL2_G pour configurer le gyroscope
     """
     # Configuration du gyroscope
-    # A COMPLETER
-    ...
-    return 0
+    return CONFIG_G_FREQ[gyro_freq] << 4 | CONFIG_G_RANGE[gyro_range] << 2 | 0b00
+
 
 def read_gyroscope(device_addr, gyro_range):
     """
@@ -30,6 +29,5 @@ def read_gyroscope(device_addr, gyro_range):
     from sensors.IMU import read_raw_data
     x, y, z = read_raw_data(device_addr, OUTX_L_G)
     
-    # A COMPLETER
-    sensitivity = ...
+    sensitivity = CONFIG_G_SENSITIVITY[gyro_range]/1000
     return x * sensitivity, y * sensitivity, z * sensitivity

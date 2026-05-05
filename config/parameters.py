@@ -19,6 +19,10 @@ QUALITY_THRESHOLD = 5              # Seuil de qualité des mesures du LiDAR (ent
 SCAN_SKIP = 3                    # Ignorer X scans pour alléger l'affichage (via stream_scan.py)
 
 ##################################################
+#               GNSS PARAMETERS
+##################################################
+MODE_GNSS = 'gps_beidou_glonass'
+##################################################
 #               CAMERA PARAMETERS
 ##################################################
 

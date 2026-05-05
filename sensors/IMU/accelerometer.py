@@ -13,9 +13,8 @@ def accelerometer_configuration(accel_range, accel_freq):
     Résultat : l'octet à écrire dans le registre CTRL1_XL pour configurer l'accéléromètre
     """
     # Configuration de l'accéléromètre
-    # A COMPLETER
-    ...
-    return 0
+    LPF2_XL_EN = 0
+    return CONFIG_XL_FREQ[accel_freq] << 4 | CONFIG_XL_RANGE[accel_range] << 2 | 0b00
 
 def read_accelerometer(device_addr, accel_range):
     """
@@ -30,6 +29,5 @@ def read_accelerometer(device_addr, accel_range):
     from sensors.IMU import read_raw_data
     x, y, z = read_raw_data(device_addr, OUTX_L_A)
 
-    # A COMPLETER
-    sensitivity = ...
+    sensitivity = CONFIG_XL_SENSITIVITY[accel_range]/1000
     return x * sensitivity, y * sensitivity, z * sensitivity
