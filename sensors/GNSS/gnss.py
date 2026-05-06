@@ -66,11 +66,14 @@ class struct_GNSS_coordinate:
             self.minutes = rslt[1]
             self.fractions_minutes = rslt[2]*65536 + rslt[3]*256 + rslt[4]
             self.direction = chr(rslt[5])
-            
-            # A COMPLETER
-            self.coordinates_DD = ...
-            self.coordinates_DMM = ...
-            self.coordinates_DMS = ...
+
+            if(self.direction == 'S' or self.direction == 'W'):
+                self.coordinates_DD = -(self.degres + self.minutes/60 + self.fractions_minutes/60*10**-5)
+            else:
+                self.coordinates_DD = self.degres + self.minutes/60 + self.fractions_minutes/60*10**-5
+
+            self.coordinates_DMM = f"{self.degres}° {self.minutes + self.fractions_minutes/600000:.5f}\" {self.direction}"
+            self.coordinates_DMS = f"{self.degres}° {self.minutes}\" {self.fractions_minutes}\' {self.direction}"
     
 class GNSS:
     """
