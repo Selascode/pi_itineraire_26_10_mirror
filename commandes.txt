@@ -1,0 +1,4 @@
+source ~/env_capteurs/bin/activate
+export PYTHONPATH=~/Documents/pi_itineraire_26_10/:$PYTHONPATH
+
+python3 scripts/example_multithreading_gnss_imu.py --imu-csv data/IMU_2_104_500_104_gbg.csv --gnss-csv data/GNSS_2_104_500_104_gbg.csv
