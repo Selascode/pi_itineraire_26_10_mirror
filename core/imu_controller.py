@@ -22,7 +22,7 @@ def send_key(key, press_or_release=0):
     ui.syn()
 
 
-def game_controller(XL_addr, accel_range, accel_freq, gyro_range, gyro_freq):
+def game_controller(XL_addr, MAG_addr, accel_range, accel_freq, gyro_range, gyro_freq, magneto_range, magneto_freq):
     """
     Mappe les touches directionnelles du clavier en fonction de l'orientation de l'IMU
 
@@ -35,7 +35,7 @@ def game_controller(XL_addr, accel_range, accel_freq, gyro_range, gyro_freq):
     """
     
     # Initialisation des capteurs
-    initialize_sensors(XL_addr, accel_range, accel_freq, gyro_range, gyro_freq)
+    initialize_sensors(XL_addr, MAG_addr, accel_range, accel_freq, gyro_range, gyro_freq, magneto_range, magneto_freq)
 
     try:
         while True:

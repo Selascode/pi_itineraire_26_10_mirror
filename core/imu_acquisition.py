@@ -2,7 +2,7 @@ import time
 from utils import CSVHandler
 from sensors.IMU import read_IMU, initialize_sensors
 
-def get_imu_data(XL_addr, accel_range, accel_freq, gyro_range, gyro_freq, csv_out=None):
+def get_imu_data(XL_addr, MAG_addr, accel_range, accel_freq, gyro_range, gyro_freq, magneto_range, magneto_freq, csv_out=None):
     """
     Fait l'acquisition des données IMU (accéléromètre et gyroscope) en fonction des paramètres d'acquisition.
 
@@ -25,25 +25,26 @@ def get_imu_data(XL_addr, accel_range, accel_freq, gyro_range, gyro_freq, csv_ou
         if not csv_out.endswith('.csv'):
             csv_out += '.csv'
         record = CSVHandler(csv_out)
-        record.create_csv_with_header(['Timestamp', 'Accel X', 'Accel Y', 'Accel Z', 'Gyro X', 'Gyro Y', 'Gyro Z'])
+        record.create_csv_with_header(['Timestamp', 'Accel X', 'Accel Y', 'Accel Z', 'Gyro X', 'Gyro Y', 'Gyro Z', 'Magneto X', 'Magneto Y', 'Magneto Z'])
 
     # Initialisation des capteurs
-    initialize_sensors(XL_addr, accel_range, accel_freq, gyro_range, gyro_freq)
+    initialize_sensors(XL_addr, MAG_addr, accel_range, accel_freq, gyro_range, gyro_freq, magneto_range, magneto_freq)
 
     try:
         while True:
             start_time = time.time()
 
             # Lecture des données
-            accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z = read_IMU(XL_addr, accel_range, gyro_range)
+            accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magneto_x, magneto_y, magneto_z = read_IMU(XL_addr, MAG_addr, accel_range, gyro_range, magneto_range)
 
             # Enregistrement des données dans le fichier CSV
             if save_csv:
-                record.append_row([time.time(), accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z])
+                record.append_row([time.time(), accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magneto_x, magneto_y, magneto_z])
 
             # Affichage des résultats
             print(f"Accelerometer (g): X={accel_x:.3f}, Y={accel_y:.3f}, Z={accel_z:.3f}")
             print(f"Gyroscope (dps): X={gyro_x:.3f}, Y={gyro_y:.3f}, Z={gyro_z:.3f}")
+            print(f"Magnétomètre (gauss): X={magneto_x:.3f}, Y={magneto_y:.3f}, Z={magneto_z:.3f}")
             print('-' * 50)
 
             # Calcul de la durée de la boucle et ajustement du délai

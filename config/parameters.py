@@ -3,7 +3,7 @@
 ##################################################
 ACCEL_RANGE = 2                   # Plage de mesure de l'accéléromètre (g)
 ACCEL_FREQ = 104                  # Fréquence d'échantillonnage de l'accéléromètre (Hz)  
-GYRO_RANGE = 500                   # Plage de mesure du gyroscope (dps)
+GYRO_RANGE = 500                  # Plage de mesure du gyroscope (dps)
 GYRO_FREQ = 104                   # Fréquence d'échantillonnage du gyroscope (Hz)
 
 ##################################################
@@ -20,7 +20,13 @@ SCAN_SKIP = 3                    # Ignorer X scans pour alléger l'affichage (vi
 ##################################################
 #               GNSS PARAMETERS
 ##################################################
-MODE_GNSS = 'gps_beidou_glonass'
+MODE_GNSS = 'gps_glonass'
+
+##################################################
+#               Magneto PARAMETERS
+##################################################
+MAGNETO_RANGE=12                # Plage de mesure du magnétomètre (gauss)
+MAGNETO_FREQ=10               # Fréquence d'échantillonnage du magnétomètre (Hz)
 ##################################################
 #               CAMERA PARAMETERS
 ##################################################
