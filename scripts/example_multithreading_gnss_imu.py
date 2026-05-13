@@ -2,8 +2,8 @@ import argparse
 import threading
 import time
 
-from config.constants import GNSS_DEVICE_ADDR, LSM6DSO_ADDR, GNSS_MODES
-from config.parameters import ACCEL_FREQ, ACCEL_RANGE, GYRO_FREQ, GYRO_RANGE, MODE_GNSS
+from config.constants import GNSS_DEVICE_ADDR, LSM6DSO_ADDR, LIS3MDL_ADDR, GNSS_MODES
+from config.parameters import ACCEL_FREQ, ACCEL_RANGE, GYRO_FREQ, GYRO_RANGE, MAGNETO_RANGE, MAGNETO_FREQ, MODE_GNSS
 from sensors.GNSS.gnss import GNSS
 from sensors.IMU.imu import initialize_sensors, read_IMU
 from utils.CSVHandler import CSVHandler
@@ -33,19 +33,19 @@ def create_csv_writer(path, header):
 def imu_worker(stop_event, csv_path):
     """Thread d'acquisition IMU."""
     interval = 1.0 / min(ACCEL_FREQ, GYRO_FREQ)
-    writer = create_csv_writer(csv_path, ['Timestamp', 'Accel X', 'Accel Y', 'Accel Z', 'Gyro X', 'Gyro Y', 'Gyro Z'])
+    writer = create_csv_writer(csv_path, ['Timestamp', 'Accel X', 'Accel Y', 'Accel Z', 'Gyro X', 'Gyro Y', 'Gyro Z', 'Magneto X', 'Magneto Y', 'Magneto Z'])
 
-    initialize_sensors(LSM6DSO_ADDR, ACCEL_RANGE, ACCEL_FREQ, GYRO_RANGE, GYRO_FREQ)
+    initialize_sensors(LSM6DSO_ADDR, LIS3MDL_ADDR, ACCEL_RANGE, ACCEL_FREQ, GYRO_RANGE, GYRO_FREQ, MAGNETO_RANGE, MAGNETO_FREQ)
     print(f"IMU démarrée, enregistrement dans {csv_path or 'aucun fichier'}")
 
     try:
         while not stop_event.is_set():
             start_time = time.time()
-            accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z = read_IMU(LSM6DSO_ADDR, ACCEL_RANGE, GYRO_RANGE)
+            accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magneto_x, magneto_y, magneto_z = read_IMU(LSM6DSO_ADDR, LIS3MDL_ADDR, ACCEL_RANGE, GYRO_RANGE, MAGNETO_RANGE)
             timestamp = time.time()
 
             if writer is not None:
-                writer.append_row([timestamp, accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z])
+                writer.append_row([timestamp, accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magneto_x, magneto_y, magneto_z])
 
             #print(f"[IMU] {timestamp:.3f} | Accel: {accel_x:.3f}, {accel_y:.3f}, {accel_z:.3f} | Gyro: {gyro_x:.3f}, {gyro_y:.3f}, {gyro_z:.3f}")
 
