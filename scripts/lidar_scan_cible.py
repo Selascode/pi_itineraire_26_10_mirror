@@ -1,6 +1,8 @@
 import argparse
+import time
 
 from sensors.LIDAR.lidar import LIDAR
+from utils.Button import Button
 from utils.LidarFileHandler import LidarBinaryWriter
 from config import (
     PORT_LIDAR,
@@ -18,6 +20,35 @@ def angle_to_zone(angle, zones=20):
     zone_size = 360.0 / zones
     zone = int(normalized // zone_size) + 1
     return min(max(zone, 1), zones)
+
+
+def dartboard_zone(zone, zones=20):
+    """Remappe les zones selon l'ordre d'une cible de fléchettes pour 20 secteurs."""
+    if zones != 20:
+        return zone
+
+    dartboard_order = [
+        1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
+        19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
+    ]
+    return dartboard_order[zone - 1]
+
+
+def print_dartboard(zones=20):
+    """Affiche une représentation simple de la cible de fléchettes dans le terminal."""
+    if zones != 20:
+        print("Affichage de la cible uniquement disponible pour 20 zones.")
+        return
+
+    dartboard_order = [
+        1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
+        19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
+    ]
+
+    print("Cible de fléchettes :")
+    print("  " + "  ".join(f"{n:>2}" for n in dartboard_order[:10]))
+    print("  " + "  ".join(f"{n:>2}" for n in dartboard_order[10:]))
+    print("(Ordre des zones dans le sens horaire)")
 
 
 def scan_stream_with_binary(scan_iterator, save_path, lidar):
@@ -38,7 +69,7 @@ def scan_stream_with_binary(scan_iterator, save_path, lidar):
 def print_target_scan_summary(timestamp, scan, zones=20):
     if not scan:
         print(f"{timestamp:.3f} - Aucun point reçu")
-        return
+        return 0
 
     valid_points = [
         p for p in scan
@@ -47,18 +78,32 @@ def print_target_scan_summary(timestamp, scan, zones=20):
 
     if not valid_points:
         print(f"{timestamp:.3f} - Aucun point valide dans la plage de détection")
-        return
+        return 0
 
     closest_point = min(valid_points, key=lambda p: p[2])
     quality, angle, distance = closest_point
-    zone = angle_to_zone(angle, zones=zones)
+    raw_zone = angle_to_zone(angle, zones=zones)
+    zone = dartboard_zone(raw_zone, zones=zones)
 
+    mid_range = MAX_DETECTION_RANGE / 2
+    mid_tolerance = 25  # 2.5 cm en mm
+    near_max_start = MAX_DETECTION_RANGE - 50  # 5 cm en mm
+
+    if mid_range - mid_tolerance <= distance <= mid_range + mid_tolerance:
+        points = zone * 3
+    elif near_max_start <= distance <= MAX_DETECTION_RANGE:
+        points = zone * 2
+    else:
+        points = zone
+
+    distance_cm = distance / 10
     print(
-        f"{timestamp:.3f} - Zone {zone}/{zones} - Cible détectée : angle {angle:.1f}°, distance {distance} mm, qualité {quality}"
+        f"Zone {zone}/{zones} (ordre fléchettes), distance {distance_cm:.1f} cm, points {points}"
     )
+    return points
 
 
-def main(save_path=None, zones=20):
+def main(save_path=None, zones=20, button_pin=27, start_score=301):
     print("Connexion au LiDAR...")
     lidar = LIDAR(
         PORT_LIDAR,
@@ -68,6 +113,9 @@ def main(save_path=None, zones=20):
         min_angle=MIN_DETECTION_ANGLE,
         max_angle=MAX_DETECTION_ANGLE,
     )
+    button = Button(button_pin)
+    remaining_score = start_score
+    shot_count = 0
 
     try:
         print("Démarrage du LiDAR...")
@@ -78,16 +126,47 @@ def main(save_path=None, zones=20):
         if save_path:
             scan_iterator = scan_stream_with_binary(scan_iterator, save_path, lidar)
 
-        print("Scan en temps réel autour du LiDAR (mode cible) :")
-        print(f"360° découpés en {zones} zones. Zone 1 = [0°, {360/zones}°[.")
+        print("Partie de fléchettes démarrée !")
+        print("Appuyez sur le bouton GPIO27 pour lancer un nouveau coup.")
+        print("Ctrl+C pour quitter.")
 
-        for timestamp, scan, points in scan_iterator:
-            print_target_scan_summary(timestamp, scan, zones=zones)
+        while remaining_score > 0:
+            print(f"\nCoup #{shot_count + 1}")
+            print("Points restants :", remaining_score)
+            print_dartboard(zones=zones)
+            print("Appuyez sur le bouton pour démarrer le compte à rebours de 5 secondes...")
+
+            button.wait_for_press()
+            button.wait_for_release()
+            print("Bouton pressé, lancement du compte à rebours...")
+
+            for remaining in range(5, 0, -1):
+                print(f"Affichage dans {remaining} seconde(s)...", end="\r", flush=True)
+                time.sleep(1)
+
+            print("Affichage du résultat...                         ")
+            try:
+                timestamp, scan, _ = next(scan_iterator)
+                points = print_target_scan_summary(timestamp, scan, zones=zones)
+                shot_count += 1
+                if points <= remaining_score and points > 0:
+                    remaining_score -= points
+                    print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
+                elif points > 0:
+                    print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
+
+                if remaining_score == 0:
+                    print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
+                    break
+            except StopIteration:
+                print("Aucun scan disponible après l'attente.")
+                break
 
     except KeyboardInterrupt:
-        print("\nStreaming interrompu par l'utilisateur.")
+        print("\nPartie interrompue par l'utilisateur.")
 
     finally:
+        button.cleanup()
         print("Arrêt du LiDAR...")
         lidar.stop()
 
@@ -106,6 +185,12 @@ if __name__ == "__main__":
         default=20,
         help="Nombre de zones angulaires à afficher (par défaut 20).",
     )
+    parser.add_argument(
+        "--start-score", "-S",
+        type=int,
+        default=301,
+        help="Score initial de la partie de fléchettes (par défaut 301).",
+    )
     args = parser.parse_args()
 
-    main(args.save_path, zones=args.zones)
+    main(args.save_path, zones=args.zones, start_score=args.start_score)
