@@ -10,7 +10,7 @@ GYRO_FREQ = 104                   # Fréquence d'échantillonnage du gyroscope (
 #               LIDAR PARAMETERS
 ##################################################
 
-MIN_DETECTION_RANGE = 150               # Portée minimale appliquée du LiDAR en mm
+MIN_DETECTION_RANGE = 250               # Portée minimale appliquée du LiDAR en mm
 MAX_DETECTION_RANGE = 1000              # Portée maximale appliquée du LiDAR en mm
 MIN_DETECTION_ANGLE = 0                      # Angle minimal du scan en degrés
 MAX_DETECTION_ANGLE = 360                    # Angle maximal du scan en degrés
