@@ -3,7 +3,7 @@ import cv2
 from pyzbar.pyzbar import decode
 import RPi.GPIO as GPIO
 
-BOUTON_PIN = 23
+BOUTON_PIN = 27
 QR_ATTENDU = "BALISE_01"
 
 def initialiser_gpio():
