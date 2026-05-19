@@ -78,3 +78,116 @@ class GeoUtils:
     def wrap_angle(a: float | np.ndarray) -> float | np.ndarray:
         """Ramène un angle dans ]-π, π]."""
         return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+
+
+# ============================================================
+# EKFConfig
+# ============================================================
+
+@dataclass
+class EKFConfig:
+    """
+    Tous les hyperparamètres du filtre EKF en un seul endroit.
+
+    Attributs
+    ---------
+    Q : np.ndarray (5×5)
+        Matrice de bruit de modèle [px, py, vx, vy, θ]. (combien le modèle se trompe à pas de temps)
+    R : np.ndarray (2×2)
+        Matrice de bruit de mesure GPS [x, y]. (Erreurs de distance sur sa mesure // 5m² -> millieu urbain)
+    P0 : np.ndarray (5×5)
+        Covariance initiale de l'état. (Les incertitudes lors du démarage)
+    dt_fallback : float
+        Pas de temps utilisé si dt ≤ 0 (en secondes).
+    """
+
+    Q: np.ndarray = field(default_factory=lambda: np.diag([
+        0.1,
+        0.1,
+        1.0,
+        1.0,
+        np.deg2rad(5.0) ** 2,
+    ]))
+
+    R: np.ndarray = field(default_factory=lambda: np.diag([
+        5.0 ** 2,
+        5.0 ** 2,
+    ]))
+
+    P0: np.ndarray = field(default_factory=lambda: np.diag([
+        0,
+        0,#Les positions initiales 
+        1.0,
+        1.0, #Les vitesses de base
+        np.deg2rad(0) ** 2,#Cap initial
+    ]))
+
+    dt_fallback: float = 0.01 # S'assurer que l'horodatage est bon
+
+
+# ============================================================
+# EKFModel
+# ============================================================
+
+class EKFModel:
+    """
+    Modèle d'état et jacobiens de l'EKF.
+
+    État  : x = [px, py, vx, vy, θ]
+    Entrée: u = [ax_body, ay_body, ωz]
+    Mesure: z = [px, py]  (GPS en coordonnées locales)
+    """
+
+    @staticmethod
+    def f(x: np.ndarray, u: np.ndarray, dt: float) -> np.ndarray:
+        """Modèle de transition non-linéaire f(x, u, dt)."""
+        px, py, vx, vy, th = x.flatten()
+        ax_b, ay_b, wz = u
+
+        # Rotation corps → monde
+        c, s = np.cos(th), np.sin(th)
+        ax = c * ax_b - s * ay_b
+        ay = s * ax_b + c * ay_b
+
+        return np.array([
+            [px + vx * dt + 0.5 * ax * dt ** 2],
+            [py + vy * dt + 0.5 * ay * dt ** 2],
+            [vx + ax * dt],
+            [vy + ay * dt],
+            [GeoUtils.wrap_angle(th + wz * dt)],
+        ])
+
+    @staticmethod
+    def jacobian_F(x: np.ndarray, u: np.ndarray, dt: float) -> np.ndarray:
+        """Jacobien ∂f/∂x (matrice 5×5)."""
+        _, _, _, _, th = x.flatten()
+        ax_b, ay_b, _ = u
+        c, s = np.cos(th), np.sin(th)
+
+        dax_dth = -s * ax_b - c * ay_b
+        day_dth =  c * ax_b - s * ay_b
+
+        F = np.eye(5)
+        F[0, 2] = dt #Formule TD4
+        F[1, 3] = dt
+        F[0, 4] = 0.5 * dt ** 2 * dax_dth
+        F[1, 4] = 0.5 * dt ** 2 * day_dth
+        F[2, 4] = dt * dax_dth
+        F[3, 4] = dt * day_dth
+        return F
+
+    @staticmethod
+    def h(x: np.ndarray) -> np.ndarray:
+        """Modèle de mesure GPS h(x) = [px, py]."""
+        return np.array([[x[0, 0]], [x[1, 0]]])
+
+    @staticmethod
+    def jacobian_H() -> np.ndarray:
+        """Jacobien ∂h/∂x (matrice 2×5), constant ici."""
+        H = np.zeros((2, 5))
+        H[0, 0] = 1.0
+        H[1, 1] = 1.0
+        return H
+
