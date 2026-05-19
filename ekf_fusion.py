@@ -191,3 +191,83 @@ class EKFModel:
         H[1, 1] = 1.0
         return H
 
+# ============================================================
+# EKFFilter
+# ============================================================
+
+class EKFFilter:
+    """
+    Moteur du filtre de Kalman étendu.
+
+    Paramètres
+    ----------
+    x0 : np.ndarray (5,)
+        État initial.
+    config : EKFConfig
+        Paramètres du filtre.
+    """
+
+    def __init__(self, x0: np.ndarray, config: EKFConfig) -> None:
+        self.x = x0.reshape(5, 1).copy()
+        self.P = config.P0.copy()
+        self.cfg = config
+        self._H = EKFModel.jacobian_H()   # constant → calculé une seule fois
+
+    def predict(self, u: np.ndarray, dt: float) -> None:
+        """Étape de prédiction (propagation IMU)."""
+        if dt <= 0:
+            dt = self.cfg.dt_fallback
+        F = EKFModel.jacobian_F(self.x, u, dt)
+        self.x = EKFModel.f(self.x, u, dt)
+        self.P = F @ self.P @ F.T + self.cfg.Q
+
+    # ----------------------------------------------------------
+    def update(self, z: np.ndarray) -> None:
+        """Étape de mise à jour (correction GPS)."""
+        z_pred = EKFModel.h(self.x)
+        y = z - z_pred                              # innovation
+        S = self._H @ self.P @ self._H.T + self.cfg.R
+        K = self.P @ self._H.T @ np.linalg.inv(S)  # gain de Kalman
+        self.x = self.x + K @ y
+        self.P = (np.eye(5) - K @ self._H) @ self.P
+
+    # ----------------------------------------------------------
+    def run(
+        self,
+        imu_times: np.ndarray,
+        imu_data: np.ndarray,
+        gps_times: np.ndarray,
+        gps_xy: np.ndarray,
+    ) -> np.ndarray:
+        """
+        Lance la boucle EKF complète.
+
+        Paramètres
+        ----------
+        imu_times : (N,)   timestamps IMU en secondes
+        imu_data  : (N, 3) colonnes [ax_body, ay_body, wz_rad_s]
+        gps_times : (M,)   timestamps GPS en secondes
+        gps_xy    : (M, 2) coordonnées locales [x, y] en mètres
+
+        Retourne
+        --------
+        traj : (N, 5)  états estimés [px, py, vx, vy, θ]
+        """
+        traj = []
+        last_time = imu_times[0]
+
+        for k in range(len(imu_times)):
+            dt = imu_times[k] - last_time
+            last_time = imu_times[k]
+
+            u = imu_data[k]          # [ax, ay, wz]
+            self.predict(u, dt)
+
+            # GPS le plus proche en temps
+            gps_idx = int(np.argmin(np.abs(gps_times - imu_times[k])))
+            z = gps_xy[gps_idx].reshape(2, 1)
+            self.update(z)
+
+            traj.append(self.x.flatten())
+
+        return np.array(traj)
