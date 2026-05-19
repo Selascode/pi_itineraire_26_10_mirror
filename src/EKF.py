@@ -144,6 +144,7 @@ class EKF:
 
 
 def lancer_ekf(df):
+	
     idx_first_gps = df[df['update'] == True].index[0]
     l0 = df.loc[idx_first_gps]
     x0 = np.array([l0['Latitude'], l0['Longitude'], l0['Altitude'], 0, 0, 0, 0, 0, 0])
@@ -167,11 +168,13 @@ def lancer_ekf(df):
         if l['update']:
             z = np.array([l['Latitude'], l['Longitude'], l['Altitude']])
             filtre.update(z)
-            
-        res.append(np.concatenate([[l['Timestamp']], filtre.x.copy()]))
         
+        res.append(np.concatenate([[l['Timestamp']], filtre.x.copy()]))
+    
     cols = ['Timestamp', 'Latitude', 'Longitude', 'Altitude', 'Vitesse_N', 'Vitesse_E', 'Vitesse_B', 'Roll', 'pitch', 'Yaw']
-    return pd.DataFrame(res, columns=cols)[['Timestamp','Latitude','Longitude']]
+    df_fin = pd.DataFrame(res, columns=cols)
+
+    return df_fin.iloc[::100][['Timestamp', 'Latitude', 'Longitude']]
 
 
 if __name__ == "__main__":

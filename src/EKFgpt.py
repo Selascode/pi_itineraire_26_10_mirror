@@ -264,7 +264,7 @@ class EKF:
         # Rejet Mahalanobis
         # -------------------------
         try:
-
+            #//TODO
             inv_S = np.linalg.inv(S)
 
             D2 = y @ inv_S @ y
@@ -277,7 +277,7 @@ class EKF:
 
                 print(f"GPS aberrant rejeté (D={D:.2f})")
 
-                return Falset
+                return False
 
         except np.linalg.LinAlgError:
 
