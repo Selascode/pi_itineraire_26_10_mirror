@@ -7,8 +7,8 @@ def comparaison_donnees (nom_fichier_donnees_physiques, nom_fichier_donnees_stra
     if (len(donnees_physiques) != len(donnees_strava)) :
         print("Attention ! Données pas de même taille !")
 
-    points_physique = list(zip(donnees_physiques["lattitude"],donnees_physiques["longitude"])) # car les colonnes sont de type Series 
-    points_strava = list(zip(donnees_strava["lattitude"],donnees_strava["longitude"]))
+    points_physique = list(zip(donnees_physiques["Lattitude"],donnees_physiques["Longitude"])) # car les colonnes sont de type Series 
+    points_strava = list(zip(donnees_strava["Lattitude"],donnees_strava["Longitude"]))
 
     depart_strava = points_strava[0]
     depart_physique = points_physique[0]
