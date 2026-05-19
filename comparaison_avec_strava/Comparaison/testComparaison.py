@@ -2,17 +2,11 @@ import comparaison_donnees
 import pandas
 
 
-strava_csv = "resultats_test/strava.csv"
-physique_csv = "resultats_test/physique.csv"
-physique_faux_csv = "resultats_test/physique_faux.csv"
+strava_csv = "resultats_test/vrai_2_104_500_104_bg.csv"
+physique_csv = "resultats_test/GNSS_2_104_500_104_bg.csv"
+physique_apres_traitement = "resultats_test/traj.csv"
 
-print("Sans points incohérent :")
+print("debut comparaison :")
 print("")
-comparaison_donnees.comparaison_donnees(physique_csv,strava_csv)
-print("")
-print("____________________________________________________________")
-print("")
-print("Avec points incohérents :")
-print("")
-comparaison_donnees.comparaison_donnees(physique_faux_csv,strava_csv)
+comparaison_donnees.comparaison_donnees(physique_apres_traitement,strava_csv)
 
