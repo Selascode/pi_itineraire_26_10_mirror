@@ -264,6 +264,13 @@ def main(save_path=None, final_score=301):
             button.wait_for_release()
             print("Bouton pressé, lancement du compte à rebours...")
 
+            # Vider les scans accumulés pendant l'attente pour en avoir un frais
+            for _ in range(3):
+                try:
+                    next(scan_iterator)
+                except StopIteration:
+                    break
+
             for remaining in range(5, 0, -1):
                 print(f"Affichage dans {remaining} seconde(s)...", end="\r", flush=True)
                 time.sleep(1)
@@ -278,12 +285,12 @@ def main(save_path=None, final_score=301):
                     print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
                     if remaining_score == 0:
                         print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
-                        jouer_son_flechette("victoire", buzzer)
+                        #jouer_son_flechette("victoire", buzzer)
                         break
-                    jouer_son_flechette("touche", buzzer)
+                    jouer_son_flechette("crazy_frog", buzzer)
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
-                    jouer_son_flechette("rate", buzzer)
+                    #jouer_son_flechette("rate", buzzer)
             except StopIteration:
                 print("Aucun scan disponible après l'attente.")
                 jouer_son_flechette("rate", buzzer)
