@@ -116,6 +116,68 @@ def jouer_son_flechette(type_son):
         "camion": [
             # Bip de recul de camion : son strident
             (1200.0, 0.4)
+        ],
+        "crazy_frog": [
+            # --- Partie 1 ---
+            (587.33, 0.20),  # Ré 5
+            (698.46, 0.20),  # Fa 5
+            (587.33, 0.10),  # Ré 5
+            (587.33, 0.10),  # Ré 5
+            (783.99, 0.20),  # Sol 5
+            (587.33, 0.20),  # Ré 5
+            (523.25, 0.20),  # Do 5
+            (0.1, 0.10),     # Silence
+            
+            # --- Partie 2 ---
+            (587.33, 0.20),  # Ré 5
+            (880.00, 0.20),  # La 5
+            (587.33, 0.10),  # Ré 5
+            (587.33, 0.10),  # Ré 5
+            (932.33, 0.20),  # Sib 5
+            (880.00, 0.20),  # La 5
+            (698.46, 0.20),  # Fa 5
+            (0.1, 0.10),     # Silence
+
+            # --- Partie 3 (La suite !) ---
+            (587.33, 0.20),  # Ré 5
+            (880.00, 0.20),  # La 5
+            (1174.66, 0.20), # Ré 6 (Montée dans les aigus)
+            (587.33, 0.15),  # Ré 5
+            (523.25, 0.15),  # Do 5
+            (523.25, 0.10),  # Do 5
+            (440.00, 0.20),  # La 4
+            (659.25, 0.20),  # Mi 5
+            (587.33, 0.50)   # Ré 5 (Note finale tenue)
+        ],
+        "charge": [
+            # Fanfare de stade (Charge!)
+            (392.00, 0.15),  # Sol 4
+            (523.25, 0.15),  # Do 5
+            (659.25, 0.15),  # Mi 5
+            (784.00, 0.30),  # Sol 5
+            (659.25, 0.15),  # Mi 5
+            (784.00, 0.60)   # Sol 5
+        ],
+        "star_wars": [
+            # La Marche Impériale (Dark Vador)
+            (392.00, 0.40),  # Sol 4
+            (392.00, 0.40),  # Sol 4
+            (392.00, 0.40),  # Sol 4
+            (311.13, 0.30),  # Mib 4
+            (466.16, 0.10),  # Sib 4
+            (392.00, 0.40),  # Sol 4
+            (311.13, 0.30),  # Mib 4
+            (466.16, 0.10),  # Sib 4
+            (392.00, 0.80)   # Sol 4
+        ],
+        "mario_1up": [
+            # Le son du champignon 1-Up dans Mario
+            (659.25, 0.10),  # Mi 5
+            (784.00, 0.10),  # Sol 5
+            (1318.51, 0.10), # Mi 6
+            (1046.50, 0.10), # Do 6
+            (1174.66, 0.10), # Ré 6
+            (1567.98, 0.40)  # Sol 6
         ]
     }
     
@@ -237,7 +299,7 @@ def main(save_path=None, start_score=301):
                 if points <= remaining_score and points > 0:
                     remaining_score -= points
                     print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
-                    jouer_son_flechette("touche")
+                    jouer_son_flechette("mario_1up")
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
                     jouer_son_flechette("rate")
