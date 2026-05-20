@@ -120,3 +120,9 @@ CONFIG_MAG_SENSITIVITY = {
     12: 2281,  # LSB/gauss
     16: 1711,  # LSB/gauss
 }
+
+# Constante du port GPIO du Buzzer
+BUZZER_PIN = 12
+
+# Constante du port GPIO du bouton
+BUTTON_PIN = 27

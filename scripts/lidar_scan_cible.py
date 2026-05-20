@@ -13,22 +13,23 @@ from config import (
     QUALITY_THRESHOLD,
     MIN_DETECTION_RANGE,
     MAX_DETECTION_RANGE,
+    BUZZER_PIN,
+    BUTTON_PIN,
 )
 
+# Constantes du nombres dee zones sur la cible
+ZONES = 20
 
-def angle_to_zone(angle, zones=20):
+def angle_to_zone(angle):
     """Retourne le numéro de zone (1..zones) pour un angle donné."""
     normalized = angle % 360.0
-    zone_size = 360.0 / zones
+    zone_size = 360.0 / ZONES
     zone = int(normalized // zone_size) + 1
-    return min(max(zone, 1), zones)
+    return min(max(zone, 1), ZONES)
 
 
-def dartboard_zone(zone, zones=20):
+def dartboard_zone(zone):
     """Remappe les zones selon l'ordre d'une cible de fléchettes pour 20 secteurs."""
-    if zones != 20:
-        return zone
-
     dartboard_order = [
         1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
         19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
@@ -36,12 +37,8 @@ def dartboard_zone(zone, zones=20):
     return dartboard_order[zone - 1]
 
 
-def print_dartboard(zones=20):
+def print_dartboard():
     """Affiche une représentation simple de la cible de fléchettes dans le terminal."""
-    if zones != 20:
-        print("Affichage de la cible uniquement disponible pour 20 zones.")
-        return
-
     dartboard_order = [
         1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
         19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
@@ -54,13 +51,12 @@ def print_dartboard(zones=20):
 
 
 _buzzer_instance = None
-_BUZZER_PIN = 12
 
 
-def _get_buzzer(pin=_BUZZER_PIN):
+def _get_buzzer():
     global _buzzer_instance
     if _buzzer_instance is None:
-        _buzzer_instance = Buzzer(pin)
+        _buzzer_instance = Buzzer(BUZZER_PIN)
     return _buzzer_instance
 
 
@@ -78,13 +74,12 @@ def _cleanup_buzzer():
         _buzzer_instance = None
 
 
-def jouer_son_flechette(type_son, pin=_BUZZER_PIN):
+def jouer_son_flechette(type_son):
     """
     Joue un effet sonore sur le buzzer selon l'action du jeu de fléchettes.
     
     Arguments:
     - type_son (str): L'événement à jouer ("victoire", "touche", ou "rate").
-    - pin (int): Le pin GPIO connecté au buzzer.
     """
     # Dictionnaire contenant les mélodies : (Fréquence en Hz, Durée en secondes)
     melodies = {
@@ -111,7 +106,7 @@ def jouer_son_flechette(type_son, pin=_BUZZER_PIN):
         return
 
     print(f"Lecture du son : {type_son}...")
-    buzzer = _get_buzzer(pin)
+    buzzer = _get_buzzer()
     melodie = melodies[type_son]
     
     try:
@@ -138,7 +133,7 @@ def scan_stream_with_binary(scan_iterator, save_path, lidar):
             yield timestamp, scan, points
 
 
-def print_target_scan_summary(timestamp, scan, zones=20):
+def print_target_scan_summary(timestamp, scan):
     if not scan:
         print(f"{timestamp:.3f} - Aucun point reçu")
         return 0
@@ -154,8 +149,8 @@ def print_target_scan_summary(timestamp, scan, zones=20):
 
     closest_point = min(valid_points, key=lambda p: p[2])
     quality, angle, distance = closest_point
-    raw_zone = angle_to_zone(angle, zones=zones)
-    zone = dartboard_zone(raw_zone, zones=zones)
+    raw_zone = angle_to_zone(angle)
+    zone = dartboard_zone(raw_zone)
 
     mid_range = MAX_DETECTION_RANGE / 2
     mid_tolerance = 25  # 2.5 cm en mm
@@ -170,12 +165,12 @@ def print_target_scan_summary(timestamp, scan, zones=20):
 
     distance_cm = distance / 10
     print(
-        f"Zone {zone}/{zones} (ordre fléchettes), distance {distance_cm:.1f} cm, points {points}"
+        f"Zone {zone}/{ZONES} (ordre fléchettes), distance {distance_cm:.1f} cm, points {points}"
     )
     return points
 
 
-def main(save_path=None, zones=20, button_pin=27, start_score=301):
+def main(save_path=None, start_score=301):
     print("Connexion au LiDAR...")
     lidar = LIDAR(
         PORT_LIDAR,
@@ -185,7 +180,7 @@ def main(save_path=None, zones=20, button_pin=27, start_score=301):
         min_angle=MIN_DETECTION_ANGLE,
         max_angle=MAX_DETECTION_ANGLE,
     )
-    button = Button(button_pin)
+    button = Button(BUTTON_PIN)
     remaining_score = start_score
     shot_count = 0
 
@@ -205,7 +200,7 @@ def main(save_path=None, zones=20, button_pin=27, start_score=301):
         while remaining_score > 0:
             print(f"\nCoup #{shot_count + 1}")
             print("Points restants :", remaining_score)
-            print_dartboard(zones=zones)
+            print_dartboard()
             print("Appuyez sur le bouton pour démarrer le compte à rebours de 5 secondes...")
 
             button.wait_for_press()
@@ -219,7 +214,7 @@ def main(save_path=None, zones=20, button_pin=27, start_score=301):
             print("Affichage du résultat...                         ")
             try:
                 timestamp, scan, _ = next(scan_iterator)
-                points = print_target_scan_summary(timestamp, scan, zones=zones)
+                points = print_target_scan_summary(timestamp, scan)
                 shot_count += 1
                 if points <= remaining_score and points > 0:
                     remaining_score -= points
@@ -273,4 +268,4 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    main(args.save_path, zones=args.zones, start_score=args.start_score)
+    main(args.save_path, start_score=args.start_score)
