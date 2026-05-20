@@ -98,6 +98,24 @@ def jouer_son_flechette(type_son):
             (659.25, 0.15),  # Mi 5
             (784.00, 0.15),  # Sol 5
             (1046.50, 0.60)  # Do 6 (Arpège ascendant joyeux)
+        ],
+        "christophe": [
+            # Rythme calqué sur la voix : J'a-VOUE... c'est-pas-le-BON-heur
+            (329.63, 0.15),  # Mi 4  (J'a - court)
+            (440.00, 0.40),  # La 4  (VOUE - accentué et tenu)
+            
+            (0.1, 0.15),     # Silence (petite pause dramatique)
+            
+            (440.00, 0.15),  # La 4  (c'est - rapide)
+            (392.00, 0.15),  # Sol 4 (pas - rapide)
+            (329.63, 0.10),  # Mi 4  (le - rapide)
+            
+            (293.66, 0.25),  # Ré 4  (BON - marqué)
+            (261.63, 0.60)   # Do 4  (heur - note finale qui redescend)
+        ],
+        "camion": [
+            # Bip de recul de camion : son strident
+            (1200.0, 0.4)
         ]
     }
     
