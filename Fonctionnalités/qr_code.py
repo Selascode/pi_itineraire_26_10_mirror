@@ -1,11 +1,11 @@
 import time
 import cv2
-from pyzbar.pyzbar import decode
 from config.constants import DISPLAY_SIZE, BUTTON_PIN
 from utils.Button import Button
 
 def scanner_qr_unique():
     """Allume la caméra, prend une seule photo, l'analyse et la relâche"""
+    qcd = cv2.QRCodeDetector()
     cap = cv2.VideoCapture(0)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, DISPLAY_SIZE[0])
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, DISPLAY_SIZE[1])
@@ -17,20 +17,21 @@ def scanner_qr_unique():
     time.sleep(1)
     ret, frame = cap.read() #retourne = True/False -> si une photo a été prise
         
-    cap.release() # On libère la caméra immédiatement
+    code_trouve = None
 
-    if not ret:
-        print("Il n y a pas eu de photos")
-        return None
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            break #Si on ne capte pas d'image, on break
 
-    barcodes = decode(frame) # Elle analyse l'image et cherche s'il y a un QR code
-
-    if not barcodes:
-        return None
-    #Rq. barcodes est une liste
-
-    # Renvoie le texte du premier QR code trouvé
-    return barcodes[0].data.decode('utf-8') # Lit les données sous forme d'octet
+        ret_qr, _, _, _ = qcd.detectAndDecodeMulti(frame)
+        if ret_qr:
+            cap.release()
+            return True
+        
+    cap.release()
+    print("Aucun QR code n'a été lu")
+    return False
 
 def attendre_et_verifier_qr():
     """
