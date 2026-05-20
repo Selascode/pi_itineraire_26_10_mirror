@@ -7,6 +7,7 @@ from sensors.IMU import initialize_sensors, read_IMU
 from config.constants import (
     GNSS_DEVICE_ADDR,
     LSM6DSO_ADDR, LIS3MDL_ADDR,
+    GPS,
 )
 from config.parameters import (
     ACCEL_RANGE, ACCEL_FREQ,
@@ -57,8 +58,31 @@ class DataLogger:
  
     def _gps_loop(self):
         """Thread GPS : lit le capteur et écrit dans GPS.csv."""
-        pass
+    gnss = GNSS(1, GNSS_DEVICE_ADDR)
+    gnss.initialisation(GPS)
+
+    with open(GPS_CSV_PATH, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["Timestamp", "Latitude", "Longitude", "ok"])
+        writer.writeheader()
+
+        while self._running:
+            gnss.update()
+
+            row = {
+                "Timestamp": gnss.timestamp,
+                "Latitude":  gnss.latitude.coordinates_DD,
+                "Longitude": gnss.longitude.coordinates_DD,
+                "ok":        gnss.reception_ok
+            }
+
+            with self._lock:
+                self._latest_gps = row
+
+            writer.writerow(row)
+            f.flush()
+            time.sleep(1)
 
     def _imu_loop(self):
         """Thread IMU : lit le capteur et écrit dans IMU.csv."""
         pass
+
