@@ -66,8 +66,8 @@ class DataLogger:
             writer = csv.DictWriter(f, fieldnames=["Timestamp", "Latitude", "Longitude", "ok"])
             writer.writeheader()
 
-        while self._running:
-            gnss.update()
+            while self._running:
+                gnss.update()
 
             if not gnss.reception_ok:
                 time.sleep(1)
@@ -91,9 +91,9 @@ class DataLogger:
             with self._lock:
                 self._latest_gps = row
 
-            writer.writerow(row)
-            f.flush()
-            time.sleep(1)
+                writer.writerow(row)
+                f.flush()
+                time.sleep(1)
 
     def _imu_loop(self):
         """Thread IMU : lit le capteur et écrit dans IMU.csv."""
