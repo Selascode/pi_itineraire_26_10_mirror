@@ -29,8 +29,8 @@ ORDRE_ZONES = [
 
 def angle_to_zone(angle):
     """Retourne le numéro de zone (1..zones) pour un angle donné."""
-    normalized = angle % 360.0
-    zone_size = 360.0 / ZONES
+    normalized = angle % 360.0 # pour ramener sur 0 à 360
+    zone_size = 360.0 / ZONES # pour angle par zone
     zone = int(normalized // zone_size) + 1
     return min(max(zone, 1), ZONES)
 
@@ -48,31 +48,7 @@ def print_dartboard():
     print("(Ordre des zones dans le sens horaire)")
 
 
-_buzzer_instance = None
-
-
-def _get_buzzer():
-    global _buzzer_instance
-    if _buzzer_instance is None:
-        _buzzer_instance = Buzzer(BUZZER_PIN)
-    return _buzzer_instance
-
-
-def _cleanup_buzzer():
-    global _buzzer_instance
-    if _buzzer_instance is not None:
-        try:
-            _buzzer_instance.stop()
-        except Exception:
-            pass
-        try:
-            GPIO.cleanup(_buzzer_instance.pin)
-        except Exception:
-            pass
-        _buzzer_instance = None
-
-
-def jouer_son_flechette(type_son):
+def jouer_son_flechette(type_son, buzzer):
     """
     Joue un effet sonore sur le buzzer selon l'action du jeu de fléchettes.
     
@@ -180,7 +156,6 @@ def jouer_son_flechette(type_son):
     }
 
     print(f"Lecture du son : {type_son}...")
-    buzzer = _get_buzzer()
     melodie = melodies[type_son]
     
     try:
@@ -243,8 +218,16 @@ def print_target_scan_summary(timestamp, scan):
     )
     return points
 
+def cleanup(self):
+        """Libère les ressources du GPIO"""
+        self.pwm.stop()
+        del self.pwm      # <-- AJOUT : On supprime l'objet PWM de la mémoire
+        GPIO.cleanup()    # <-- Avant de couper définitivement les GPIO
 
+        
 def main(save_path=None, final_score=301):
+    buzzer = Buzzer(BUZZER_PIN)
+
     print("Connexion au LiDAR...")
     lidar = LIDAR(
         PORT_LIDAR,
@@ -295,15 +278,15 @@ def main(save_path=None, final_score=301):
                     print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
                     if remaining_score == 0:
                         print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
-                        jouer_son_flechette("victoire")
+                        #jouer_son_flechette("victoire", buzzer)
                         break
-                    jouer_son_flechette("touche")
+                    #jouer_son_flechette("touche", buzzer)
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
-                    jouer_son_flechette("rate")
+                    #jouer_son_flechette("rate", buzzer)
             except StopIteration:
                 print("Aucun scan disponible après l'attente.")
-                jouer_son_flechette("rate")
+                jouer_son_flechette("rate", buzzer)
                 break
 
 
@@ -312,9 +295,15 @@ def main(save_path=None, final_score=301):
 
     finally:
         button.cleanup()
-        _cleanup_buzzer()
+        
+        if hasattr(buzzer, 'pwm'):
+            buzzer.pwm.stop()
+            del buzzer.pwm  # On détruit le PWM en mémoire pour éviter l'erreur
+
         print("Arrêt du LiDAR...")
         lidar.stop()
+
+        GPIO.cleanup()
 
 
 if __name__ == "__main__":
