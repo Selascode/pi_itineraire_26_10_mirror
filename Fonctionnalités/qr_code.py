@@ -1,30 +1,21 @@
 import time
 import cv2
 from pyzbar.pyzbar import decode
-import RPi.GPIO as GPIO
-
-BOUTON_PIN = 27
-QR_ATTENDU = "BALISE_01"
-
-def initialiser_gpio():
-    """Configure la broche du bouton avec une résistance de tirage vers le haut (Pull-Up)"""
-    GPIO.setmode(GPIO.BCM)
-    # Configuration réelle pour le Raspberry Pi
-    GPIO.setup(BOUTON_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
-    print(f"[GPIO] Bouton configuré sur le PIN {BOUTON_PIN}")
+from pi_itineraire_26_10.config.constants import DISPLAY_SIZE, BOUTON_PIN
+from pi_itineraire_26_10.utils.Button import Button
 
 def scanner_qr_unique():
     """Allume la caméra, prend une seule photo, l'analyse et la relâche"""
     cap = cv2.VideoCapture(0)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-    
-    if not cap.isOpened():
-        print("[CAM] ERREUR : Impossible d'accéder à la caméra.")
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, DISPLAY_SIZE[0])
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, DISPLAY_SIZE[1])
+
+    if not cap.isOpened(): #Dans le cas où la caméra ne marche pas. Renvoie True/False. Évite des problèmes potentiels dans cap.read()
+        print("ERREUR : Impossible d'accéder à la caméra.")
         return None
 
-    for i in range(3):
-        ret, frame = cap.read()
+    
+    ret, frame = cap.read()
         
     cap.release() # On libère la caméra immédiatement
 
@@ -33,6 +24,7 @@ def scanner_qr_unique():
         return None
 
     barcodes = decode(frame) # Elle analyse l'image et cherche s'il y a un QR code
+    
     if not barcodes:
         return None
     #Rq. barcodes est une liste
@@ -48,34 +40,27 @@ def attendre_et_verifier_qr():
     """
     print(f"Appuyez sur le bouton (GPIO {BOUTON_PIN}) pour scanner le QR Code...")
     
-    # Boucle infinie d'attente du bouton
-    while True:
-        # Sur le Pi, avec PUD_UP, l'appui ferme le circuit vers le GND (donc passe à LOW)
-        if GPIO.input(BOUTON_PIN) == GPIO.LOW:
-            print("Appui détecté ! Photo prise")
-            
-            time.sleep(0.2) # Anti-rebond logiciel
-            code_scanne = scanner_qr_unique()
-            
-            if code_scanne == QR_ATTENDU:
-                print("Le QR Code est valide")
-                return True
-            else:
-                if code_scanne is None:
-                    print("Aucun QR code détecté sur l'image.")
-                else:
-                    print(f"Attendu: {QR_ATTENDU} | Reçu: {code_scanne}")
-                return False
-                
-        time.sleep(0.05)
+    bouton = Button(pin=BOUTON_PIN, debounce_time=0.2, pull_up=True)
+
+    try:
+        bouton.wait_for_press()
+        print("Appui détecté")
+        code_scanne = scanner_qr_unique()
+        bouton.wait_for_release()
+
+        if code_scanne is not None:
+            print("QR code détecté")
+            return True
+        else:
+            print("Aucun QR code détecté")
+            return False
+    finally:
+        bouton.cleanup()
 
 
 # --- EXEMPLE D'UTILISATION DANS TON AUTRE SCRIPT ---
 if __name__ == "__main__":
-    initialiser_gpio()
-    
     try:
-        # Imagine que cette fonction est appelée dans ton code de jeu :
         statut_validation = attendre_et_verifier_qr()
         
         print(f"La fonction a renvoyé : {statut_validation}")
@@ -87,9 +72,6 @@ if __name__ == "__main__":
 
     except KeyboardInterrupt:
         print("Arrêt du script.")
-    finally:
-        GPIO.cleanup()
-
 
 
 """
