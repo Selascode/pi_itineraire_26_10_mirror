@@ -1,13 +1,14 @@
 import time
 import math
-
+import numpy as np 
 from core.gnss_distance import compute_distance
 from utils.Buzzer import Buzzer
 
 ZONE_RADIUS_M = 10   # seuil en mètres pour considérer qu'on est dans la zone
-FREQ_MIN      = 200  # fréquence buzzer loin
-FREQ_MAX      = 2000 # fréquence buzzer proche
-
+FREQ_MIN = 200  # fréquence buzzer loin
+FREQ_MAX = 2000 # fréquence buzzer proche
+DISTANCE_SEUILS = [100, 50, 20, 10]
+FREQUENCES      = [400, 800, 1500, 2000]  
 
 class Navigation:
     """
@@ -47,15 +48,17 @@ class Navigation:
         in_zone = distance < ZONE_RADIUS_M
 
         if not in_zone:
-            self._play_proximity_bip(distance)
+            self._bip_proximite(distance)
         else:
-            self.buzzer.stop()  # buzzer géré par qr_code.py une fois en zone
-
+            self.buzzer.stop()  
         return in_zone
 
-    def _play_proximity_bip(self, distance: float):
-        """
-        Joue un bip dont la fréquence et le rythme augmentent
-        à mesure qu'on se rapproche de la cible.
-        """
-        pass #Ne pas oublier self.buzzer.play(freq)
+
+def _bip_proximite(self, distance: float):
+    for d in DISTANCE_SEUILS: 
+        if d >= distance: 
+            index = DISTANCE_SEUILS.index(d)
+    self.buzzer.play(FREQUENCES[index])
+    self.buzzer.sleep(0.1)
+    self.buzzer.stop()
+
