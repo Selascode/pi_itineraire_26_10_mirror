@@ -10,7 +10,6 @@ from navigation import Navigation
 from Fonctionnalités.qr_code import attendre_et_verifier_qr
 
 TARGET      = (49.38458, 1.06862)  # lat/lon de la cible (à voir si on fait une interface avec une carte)
-QR_ATTENDU  = "BALISE_01"          # code QR attendu
 
 in_zone      = False
 qr_validated = False

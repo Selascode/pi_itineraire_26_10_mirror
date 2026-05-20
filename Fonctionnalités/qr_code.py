@@ -38,9 +38,9 @@ def attendre_et_verifier_qr():
     sur le bouton, puis elle vérifie le QR code.
     Renvoie True si le QR code est le bon, False sinon.
     """
-    print(f"Appuyez sur le bouton (GPIO {BOUTON_PIN}) pour scanner le QR Code...")
+    print(f"Appuyez sur le bouton (GPIO {BUTTON_PIN}) pour scanner le QR Code...")
     
-    bouton = Button(pin=BOUTON_PIN, debounce_time=0.2, pull_up=True)
+    bouton = Button(pin=BUTTON_PIN, debounce_time=0.2, pull_up=True)
 
     try:
         bouton.wait_for_press()
