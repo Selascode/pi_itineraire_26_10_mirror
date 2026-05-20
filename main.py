@@ -36,15 +36,16 @@ def main():
             #2 mise à jour enfonction des coordonnérs gps
             in_zone = nav.update(gps)
 
-            # 3 Si dans la zone → attendre appui bouton → scanner QR
+            # 3 Si dans la zone attendre appui bouton → scanner QR
             if in_zone:
+                buzzer.jouer_son_flechette("crazy_frog")
                 print("Zone atteinte ! Appuyez sur le bouton pour scanner.")
                 qr_validated = attendre_et_verifier_qr()
 
                 if qr_validated:
-                    pass  # TODO : buzzer.jouer_son_flechette("victoire")
+                    buzzer.jouer_son_flechette("victoire")
                 else:
-                    pass  # TODO : buzzer.jouer_son_flechette("rate")
+                    buzzer.jouer_son_flechette("rate")
 
             time.sleep(0.1)
 
