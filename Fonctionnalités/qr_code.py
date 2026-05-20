@@ -15,7 +15,7 @@ def scanner_qr_unique():
         return None
 
     
-    ret, frame = cap.read()
+    ret, frame = cap.read() #retourne = True/False -> si une photo a été prise
         
     cap.release() # On libère la caméra immédiatement
 
@@ -24,7 +24,7 @@ def scanner_qr_unique():
         return None
 
     barcodes = decode(frame) # Elle analyse l'image et cherche s'il y a un QR code
-    
+
     if not barcodes:
         return None
     #Rq. barcodes est une liste
