@@ -20,6 +20,13 @@ from config import (
 # Constantes du nombres dee zones sur la cible
 ZONES = 20
 
+# Constante pour l'ordre des zones sur la cible
+ORDRE_ZONES = [
+        1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
+        19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
+    ]
+
+
 def angle_to_zone(angle):
     """Retourne le numéro de zone (1..zones) pour un angle donné."""
     normalized = angle % 360.0
@@ -30,23 +37,14 @@ def angle_to_zone(angle):
 
 def dartboard_zone(zone):
     """Remappe les zones selon l'ordre d'une cible de fléchettes pour 20 secteurs."""
-    dartboard_order = [
-        1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
-        19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
-    ]
-    return dartboard_order[zone - 1]
+    return ORDRE_ZONES[zone - 1]
 
 
 def print_dartboard():
     """Affiche une représentation simple de la cible de fléchettes dans le terminal."""
-    dartboard_order = [
-        1, 18, 4, 13, 6, 10, 15, 2, 17, 3,
-        19, 7, 16, 8, 11, 14, 9, 12, 5, 20,
-    ]
-
     print("Cible de fléchettes :")
-    print("  " + "  ".join(f"{n:>2}" for n in dartboard_order[:10]))
-    print("  " + "  ".join(f"{n:>2}" for n in dartboard_order[10:]))
+    print("  " + "  ".join(f"{n:>2}" for n in ORDRE_ZONES[:10]))
+    print("  " + "  ".join(f"{n:>2}" for n in ORDRE_ZONES[10:]))
     print("(Ordre des zones dans le sens horaire)")
 
 
@@ -180,10 +178,6 @@ def jouer_son_flechette(type_son):
             (1567.98, 0.40)  # Sol 6
         ]
     }
-    
-    if type_son not in melodies:
-        print(f"Erreur : L'effet sonore '{type_son}' n'existe pas.")
-        return
 
     print(f"Lecture du son : {type_son}...")
     buzzer = _get_buzzer()
@@ -250,7 +244,7 @@ def print_target_scan_summary(timestamp, scan):
     return points
 
 
-def main(save_path=None, start_score=301):
+def main(save_path=None, final_score=301):
     print("Connexion au LiDAR...")
     lidar = LIDAR(
         PORT_LIDAR,
@@ -261,7 +255,7 @@ def main(save_path=None, start_score=301):
         max_angle=MAX_DETECTION_ANGLE,
     )
     button = Button(BUTTON_PIN)
-    remaining_score = start_score
+    remaining_score = final_score
     shot_count = 0
 
     try:
@@ -299,14 +293,14 @@ def main(save_path=None, start_score=301):
                 if points <= remaining_score and points > 0:
                     remaining_score -= points
                     print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
-                    jouer_son_flechette("mario_1up")
+                    if remaining_score == 0:
+                        print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
+                        jouer_son_flechette("victoire")
+                        break
+                    jouer_son_flechette("touche")
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
                     jouer_son_flechette("rate")
-                if remaining_score == 0:
-                    print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
-                    jouer_son_flechette("victoire")
-                    break
             except StopIteration:
                 print("Aucun scan disponible après l'attente.")
                 jouer_son_flechette("rate")
@@ -335,17 +329,11 @@ if __name__ == "__main__":
         help="Chemin où sauvegarder les scans au format lscan.",
     )
     parser.add_argument(
-        "--zones", "-z",
-        type=int,
-        default=20,
-        help="Nombre de zones angulaires à afficher (par défaut 20).",
-    )
-    parser.add_argument(
-        "--start-score", "-S",
+        "--final-score", "-f",
         type=int,
         default=301,
-        help="Score initial de la partie de fléchettes (par défaut 301).",
+        help="Score final de la partie de fléchettes (par défaut 301).",
     )
     args = parser.parse_args()
 
-    main(args.save_path, start_score=args.start_score)
+    main(args.save_path, final_score=args.final_score)
