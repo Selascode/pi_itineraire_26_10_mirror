@@ -287,7 +287,7 @@ def main(save_path=None, final_score=301):
                         print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
                         #jouer_son_flechette("victoire", buzzer)
                         break
-                    jouer_son_flechette("crazy_frog", buzzer)
+                    #jouer_son_flechette("touche", buzzer)
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
                     #jouer_son_flechette("rate", buzzer)
