@@ -1,8 +1,8 @@
 import time
 import cv2
 from pyzbar.pyzbar import decode
-from pi_itineraire_26_10.config.constants import DISPLAY_SIZE, BOUTON_PIN
-from pi_itineraire_26_10.utils.Button import Button
+from config.constants import DISPLAY_SIZE, BUTTON_PIN
+from utils.Button import Button
 
 def scanner_qr_unique():
     """Allume la caméra, prend une seule photo, l'analyse et la relâche"""

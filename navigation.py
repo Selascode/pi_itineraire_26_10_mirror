@@ -54,11 +54,12 @@ class Navigation:
         return in_zone
 
 
-def _bip_proximite(self, distance: float):
-    for d in DISTANCE_SEUILS: 
-        if d >= distance: 
-            index = DISTANCE_SEUILS.index(d)
-    self.buzzer.play(FREQUENCES[index])
-    self.buzzer.sleep(0.1)
-    self.buzzer.stop()
+    def _bip_proximite(self, distance: float):
+        index = 0
+        for d in DISTANCE_SEUILS: 
+            if d >= distance: 
+                index = DISTANCE_SEUILS.index(d)
+        self.buzzer.play(FREQUENCES[index])
+        time.sleep(0.1)
+        self.buzzer.stop()
 
