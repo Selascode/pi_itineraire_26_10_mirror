@@ -434,7 +434,7 @@ class MapExporter:
 
 
 # ============================================================
-# main â€” point d'entrée CLI
+# main point d'entrée CLI
 # ============================================================
 
 def parse_args() -> argparse.Namespace:
