@@ -278,12 +278,12 @@ def main(save_path=None, final_score=301):
                     print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
                     if remaining_score == 0:
                         print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
-                        jouer_son_flechette("victoire", buzzer)
+                        #jouer_son_flechette("victoire", buzzer)
                         break
-                    jouer_son_flechette("touche", buzzer)
+                    #jouer_son_flechette("touche", buzzer)
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
-                    jouer_son_flechette("rate", buzzer)
+                    #jouer_son_flechette("rate", buzzer)
             except StopIteration:
                 print("Aucun scan disponible après l'attente.")
                 jouer_son_flechette("rate", buzzer)
