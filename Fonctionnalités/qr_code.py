@@ -14,7 +14,7 @@ def scanner_qr_unique():
         print("ERREUR : Impossible d'accéder à la caméra.")
         return None
 
-    
+    time.sleep(1)
     ret, frame = cap.read() #retourne = True/False -> si une photo a été prise
         
     cap.release() # On libère la caméra immédiatement
