@@ -145,7 +145,7 @@ class EKFModel:
         px, py, vx, vy, th = x.flatten()
         ax_b, ay_b, wz = u
         
-        c, s = np.cos(th), np.sin(th) # Rotation corps → monde
+        c, s = np.cos(th), np.sin(th) # Rotation corps -> monde
         ax = c * ax_b - s * ay_b
         ay = s * ax_b + c * ay_b
 
@@ -210,7 +210,7 @@ class EKFFilter:
         self.x = x0.reshape(5, 1).copy()
         self.P = config.P0.copy()
         self.cfg = config
-        self._H = EKFModel.jacobian_H()   # constant → calculé une seule fois
+        self._H = EKFModel.jacobian_H()  
 
     def predict(self, u: np.ndarray, dt: float) -> None:
         """Étape de prédiction (propagation IMU)."""
@@ -220,52 +220,64 @@ class EKFFilter:
         self.x = EKFModel.f(self.x, u, dt)
         self.P = F @ self.P @ F.T + self.cfg.Q
 
-    # ----------------------------------------------------------
+
     def update(self, z: np.ndarray) -> None:
         """Étape de mise à jour (correction GPS)."""
         z_pred = EKFModel.h(self.x)
-        y = z - z_pred                              # innovation
+        y = z - z_pred # innovation
         S = self._H @ self.P @ self._H.T + self.cfg.R
         K = self.P @ self._H.T @ np.linalg.inv(S)  # gain de Kalman
         self.x = self.x + K @ y
         self.P = (np.eye(5) - K @ self._H) @ self.P
 
-    # ----------------------------------------------------------
+    
     def run(
-        self,
-        imu_times: np.ndarray,
-        imu_data: np.ndarray,
-        gps_times: np.ndarray,
-        gps_xy: np.ndarray,
+    self,
+    imu_times: np.ndarray,
+    imu_data: np.ndarray,
+    gps_times: np.ndarray,
+    gps_xy: np.ndarray,
+    gps_tolerance: float = 0.5,# fenêtre temporelle max IMU/GPS (secondes)
+    mahal_threshold: float = 4.0,# seuil Mahalanobis à 2 ddl , 99%
     ) -> np.ndarray:
-        """
-        Lance la boucle EKF complète.
 
-        Paramètres
-        ----------
-        imu_times : (N,)   timestamps IMU en secondes
-        imu_data  : (N, 3) colonnes [ax_body, ay_body, wz_rad_s]
-        gps_times : (M,)   timestamps GPS en secondes
-        gps_xy    : (M, 2) coordonnées locales [x, y] en mètres
-
-        Retourne
-        --------
-        traj : (N, 5)  états estimés [px, py, vx, vy, θ]
-        """
         traj = []
         last_time = imu_times[0]
+        gps_ptr = 0 # pointeur avançant dans gps_times
+        nb_updates = 0 # pour désactiver Mahalanobis au démarrage
 
         for k in range(len(imu_times)):
-            dt = imu_times[k] - last_time
-            last_time = imu_times[k]
+            t = imu_times[k]
+            dt = t - last_time
+            last_time = t
 
-            u = imu_data[k]          # [ax, ay, wz]
-            self.predict(u, dt)
+            self.predict(imu_data[k], dt)
 
-            # GPS le plus proche en temps
-            gps_idx = int(np.argmin(np.abs(gps_times - imu_times[k])))
-            z = gps_xy[gps_idx].reshape(2, 1)
-            self.update(z)
+            # Pointeur GPS jusqu'à la valeur la plus proche de t
+            while gps_ptr + 1 < len(gps_times) and \
+                abs(gps_times[gps_ptr + 1] - t) < abs(gps_times[gps_ptr] - t):
+                gps_ptr += 1
+
+            # Maj si valeurs de temps gps sont proche 
+            if abs(gps_times[gps_ptr] - t) < gps_tolerance:
+
+                z = gps_xy[gps_ptr].reshape(2, 1)
+
+                # Rejet Mahalanobis (Ignoré sur 3 premières)
+                if nb_updates >= 3:
+                    H = self._H # matrice d'observation (2×n)
+                    y = z - H @ self.x # innovation
+                    S = H @ self.P @ H.T + self.cfg.R  #Covariance
+                    try:
+                        D2 = float(y.T @ np.linalg.inv(S) @ y)
+                        if D2 > mahal_threshold ** 2:
+                            traj.append(self.x.flatten())
+                            continue    #Rejeter la mesure pas de update ici
+                    except np.linalg.LinAlgError:
+                        pass #Ne pas prendre en compte matrices singulières
+
+                self.update(z)
+                nb_updates += 1
 
             traj.append(self.x.flatten())
 
@@ -323,7 +335,7 @@ class DataLoader:
             lat0, lon0,
         )
 
-        # Gyro °/s → rad/s
+        # Gyro °/s -> rad/s
         imu["Gyro Z"] = np.deg2rad(imu["Gyro Z"])
 
         return gps, imu, lat0, lon0
@@ -401,7 +413,7 @@ class MapExporter:
         lon0: float,
         output_path: str | Path,
     ) -> None:
-        # Reconversion XY → lat/lon pour la trajectoire EKF
+        # Reconversion XY -> lat/lon pour la trajectoire EKF
         lat_ekf, lon_ekf = GeoUtils.xy_to_latlon(
             traj[:, 0], traj[:, 1], lat0, lon0
         )
@@ -473,7 +485,7 @@ def run_pipeline(
     show_plots: bool = True,
 ) -> np.ndarray:
     """
-    Pipeline complet : chargement → EKF → exports.
+    Pipeline complet : chargement -> EKF -> exports.
 
     Utilisable en import Python sans passer par le CLI.
 
