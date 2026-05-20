@@ -7,7 +7,7 @@ from utils.Button import Button
 from utils.Buzzer import Buzzer
 from data_logger import DataLogger
 from navigation import Navigation
-from Fonctionnalités.qr_code import attendre_et_verifier_qr
+from utils.qr_code import attendre_et_verifier_qr
 
 TARGET      = (48.38521, -0.12345)  # lat/lon de la cible (à voir si on fait une interface avec une carte)
 QR_ATTENDU  = "BALISE_01"          # code QR attendu
