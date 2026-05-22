@@ -1,4 +1,9 @@
 import folium
+"""
+Si arg mettre fichier 
+Sinon mettre 
+
+"""
 def demander_config()-> [tuple,int,str] : 
     print("==========================")
     print("Configuration de la mission")
