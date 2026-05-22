@@ -1,8 +1,7 @@
 import folium
 """
-Si arg mettre fichier 
-Sinon mettre 
-
+- Si arg mettre ArgParse pour les fichiers 
+- Sinon mettre un mode intéractif 
 """
 def demander_config()-> [tuple,int,str] : 
     print("==========================")

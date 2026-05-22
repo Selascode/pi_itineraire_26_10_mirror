@@ -4,6 +4,11 @@ import numpy as np
 from core.gnss_distance import compute_distance
 from utils.Buzzer import Buzzer
 
+"""
+- Changer les intervalles
+- Changer targets ->  en dico (Callable)
+- 
+"""
 FREQ_MIN = 200  # fréquence buzzer loin
 FREQ_MAX = 2000 # fréquence buzzer proche
 DISTANCE_SEUILS = [1000, 50, 20, 10]
@@ -40,7 +45,7 @@ class Navigation:
         if not gps["ok"]:
             self.buzzer.stop()
             return False
-
+        #On garde cette fonction et on l'applique à tous    (dans min distance )
         distance = compute_distance(
             (gps["Latitude"], gps["Longitude"]),
             self.target
@@ -66,6 +71,12 @@ class Navigation:
                 return FREQUENCES[i], INTERVALLES_BIP[i]
         #Lorsqu'on est dans le périmètre du QR Code 
         return FREQUENCES[-1], INTERVALLES_BIP[-1]
+    
+    def _plus_courte_distance(targets: dict):
+        """
+        Prend une liste de valeurs de_calcul_interval et prend le min
+        """
+        pass
 
     def _bip_proximite(self, distance: float):
         freq, intervalle = self._calcul_interval(distance)
