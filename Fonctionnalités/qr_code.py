@@ -1,8 +1,8 @@
 import time
 import cv2
 from pyzbar.pyzbar import decode
-from pi_itineraire_26_10.config.constants import DISPLAY_SIZE, BOUTON_PIN
-from pi_itineraire_26_10.utils.Button import Button
+from config.constants import DISPLAY_SIZE, BUTTON_PIN
+from utils.Button import Button
 
 def scanner_qr_unique():
     """Allume la caméra, prend une seule photo, l'analyse et la relâche"""
@@ -14,7 +14,7 @@ def scanner_qr_unique():
         print("ERREUR : Impossible d'accéder à la caméra.")
         return None
 
-    
+    time.sleep(1)
     ret, frame = cap.read() #retourne = True/False -> si une photo a été prise
         
     cap.release() # On libère la caméra immédiatement
@@ -38,9 +38,9 @@ def attendre_et_verifier_qr():
     sur le bouton, puis elle vérifie le QR code.
     Renvoie True si le QR code est le bon, False sinon.
     """
-    print(f"Appuyez sur le bouton (GPIO {BOUTON_PIN}) pour scanner le QR Code...")
+    print(f"Appuyez sur le bouton (GPIO {BUTTON_PIN}) pour scanner le QR Code...")
     
-    bouton = Button(pin=BOUTON_PIN, debounce_time=0.2, pull_up=True)
+    bouton = Button(pin=BUTTON_PIN, debounce_time=0.2, pull_up=True)
 
     try:
         bouton.wait_for_press()

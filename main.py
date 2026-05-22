@@ -1,7 +1,7 @@
 import time
 import threading
 
-from config.constants import GNSS_DEVICE_ADDR, LSM6DSO_ADDR, LIS3MDL_ADDR,BOUTON_PIN,BUZZER_PIN
+from config.constants import GNSS_DEVICE_ADDR, LSM6DSO_ADDR, LIS3MDL_ADDR,BUTTON_PIN,BUZZER_PIN
 from config.parameters import ACCEL_RANGE, ACCEL_FREQ, GYRO_RANGE, GYRO_FREQ
 from utils.Button import Button
 from utils.Buzzer import Buzzer
@@ -9,8 +9,7 @@ from data_logger import DataLogger
 from navigation import Navigation
 from Fonctionnalités.qr_code import attendre_et_verifier_qr
 
-TARGET      = (48.38521, -0.12345)  # lat/lon de la cible (à voir si on fait une interface avec une carte)
-QR_ATTENDU  = "BALISE_01"          # code QR attendu
+TARGET      = (49.38458, 1.06862)  # lat/lon de la cible (à voir si on fait une interface avec une carte)
 
 in_zone      = False
 qr_validated = False
@@ -54,7 +53,9 @@ def main():
 
     finally:
         logger.stop()
-        buzzer.cleanup()
+        if hasattr(buzzer, 'pwm'):
+            buzzer.pwm.stop()
+            del buzzer.pwm  # On détruit le PWM en mémoire pour éviter l'erreur
 
 
 if __name__ == "__main__":
