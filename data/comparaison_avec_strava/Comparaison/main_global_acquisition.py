@@ -1,6 +1,6 @@
 import argparse
-from ekf_fusion import run_pipeline, EKFConfig
-from conversion_gpx import convert_gpx_to_csv
+from postprocessing.ekf_fusion import run_pipeline, EKFConfig
+from data.comparaison_avec_strava.Comparaison.conversion_gpx import convert_gpx_to_csv
 from pathlib import Path
 
 
