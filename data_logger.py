@@ -26,6 +26,7 @@ class DataLogger:
     """
 
     def __init__(self):
+        """V1 Lancement du thrad GOS et suivi CSV """
         # Dernières valeurs partagées (accès thread-safe via lock)
         self._latest_gps = {"Timestamp": None,"Latitude": None, "Longitude": None, "ok": False}
         self._latest_imu = {"Timestamp": None,"Accel_X": None, "Accel_Y": None, "Accel_Z": None, "Gyro_X": None, "Gyro_Y": None, "Gyro_Z": None}
@@ -59,26 +60,34 @@ class DataLogger:
 def _gps_loop(self):
     gnss = GNSS(1, GNSS_DEVICE_ADDR)
     gnss.initialisation(GNSS_MODE)
-
     with open(GPS_CSV_PATH, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["Timestamp", "Latitude", "Longitude", "ok"])
+        writer = csv.DictWriter(
+            f, fieldnames=["Timestamp", "Latitude", "Longitude", "ok"]
+        )
         writer.writeheader()
 
         while self._running:
-            gnss.update()
+            gnss.wait_for_next_scan(timeout=1.0)
+
+            if not gnss.reception_ok:
+                continue
+
+            lat = gnss.latitude.coordinates_DD
+            lon = gnss.longitude.coordinates_DD
 
             row = {
                 "Timestamp": gnss.timestamp,
-                "Latitude":  gnss.latitude.coordinates_DD,
-                "Longitude": gnss.longitude.coordinates_DD,
-                "ok":        gnss.reception_ok
+                "Latitude":  lat,
+                "Longitude": lon,
+                "ok":        gnss.reception_ok,
             }
-            with self._lock:
-                self._latest_gps = row
+            last_valid_pos = (lat, lon)
 
             writer.writerow(row)
             f.flush()
-            time.sleep(1)
+
+            with self._lock:
+                self._latest_gps = row
 
     def _imu_loop(self):
         """Thread IMU : lit le capteur et écrit dans IMU.csv."""
