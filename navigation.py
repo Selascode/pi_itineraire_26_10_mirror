@@ -4,10 +4,9 @@ import numpy as np
 from core.gnss_distance import compute_distance
 from utils.Buzzer import Buzzer
 
-ZONE_RADIUS_M = 10   # seuil en mètres pour considérer qu'on est dans la zone
 FREQ_MIN = 200  # fréquence buzzer loin
 FREQ_MAX = 2000 # fréquence buzzer proche
-DISTANCE_SEUILS = [100, 50, 20, 10]
+DISTANCE_SEUILS = [1000, 50, 20, 10]
 FREQUENCES      = [400, 800, 1500, 2000]  
 INTERVALLES_BIP    = [2.0, 1.0, 0.4, 0.15] 
 class Navigation:
@@ -16,14 +15,16 @@ class Navigation:
     le buzzer de proximité à fréquence variable.
     """
 
-    def __init__(self, target: tuple, buzzer: Buzzer):
+    def __init__(self, target: tuple, buzzer: Buzzer, radius : float = 10):
         """
         Arguments:
         - target : (latitude, longitude) de la cible en degrés décimaux
         - buzzer : instance de Buzzer déjà initialisée
+        - radius : représente le rayon de recherche
         """
         self.target = target
         self.buzzer = buzzer
+        self._radius = radius
         self._last_bip_time = 0
 
     def update(self, gps: dict) -> bool:
@@ -34,7 +35,7 @@ class Navigation:
         - gps : dict {"Timestamp": float,"Latitude": float, "Longitude": float, "ok": bool}
 
         Retourne:
-        - in_zone (bool) : True si distance à la cible < ZONE_RADIUS_M
+        - in_zone (bool) : True si distance à la cible < self._radius
         """
         if not gps["ok"]:
             self.buzzer.stop()
@@ -45,7 +46,7 @@ class Navigation:
             self.target
         )
 
-        in_zone = distance < ZONE_RADIUS_M
+        in_zone = distance < self._radius
 
         if not in_zone:
             self._bip_proximite(distance)

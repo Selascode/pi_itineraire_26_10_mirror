@@ -3,14 +3,12 @@ import threading
 
 from config.constants import GNSS_DEVICE_ADDR, LSM6DSO_ADDR, LIS3MDL_ADDR,BOUTON_PIN,BUZZER_PIN
 from config.parameters import ACCEL_RANGE, ACCEL_FREQ, GYRO_RANGE, GYRO_FREQ
+from config_mission import demander_config
 from utils.Button import Button
 from utils.Buzzer import Buzzer
 from data_logger import DataLogger
 from navigation import Navigation
 from utils.qr_code import attendre_et_verifier_qr
-
-TARGET      = (48.38521, -0.12345)  # lat/lon de la cible (à voir si on fait une interface avec une carte)
-QR_ATTENDU  = "BALISE_01"          # code QR attendu
 
 in_zone      = False
 qr_validated = False
@@ -21,7 +19,8 @@ def main():
 
     buzzer = Buzzer(BUZZER_PIN)
     logger = DataLogger()
-    nav    = Navigation(target=TARGET, buzzer=buzzer)
+    pt_destination,rayon,QR_attendu = demander_config()
+    nav    = Navigation(target=pt_destination, buzzer=buzzer,radius=rayon)
 
     logger.start()   # lancement du thread
 
@@ -37,7 +36,7 @@ def main():
             #2 mise à jour enfonction des coordonnérs gps
             in_zone = nav.update(gps)
 
-            # 3 Si dans la zone attendre appui bouton → scanner QR
+            # 3 Si dans la zone attendre appui bouton : scanner QR
             if in_zone:
                 buzzer.jouer_son_flechette("crazy_frog")
                 print("Zone atteinte ! Appuyez sur le bouton pour scanner.")
@@ -47,7 +46,6 @@ def main():
                     buzzer.jouer_son_flechette("victoire")
                 else:
                     buzzer.jouer_son_flechette("rate")
-
             time.sleep(0.1)
 
     except KeyboardInterrupt:
