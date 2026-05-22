@@ -28,6 +28,7 @@ ORDRE_ZONES = [
 
 
 def angle_zone_ordre(angle):
+def angle_zone_ordre(angle):
     """Retourne le numéro de zone (1..zones) pour un angle donné."""
     normalized = angle % 360.0 # pour ramener sur 0 à 360
     zone_size = 360.0 / ZONES # pour angle par zone
@@ -51,9 +52,11 @@ def afficher_liste_cible():
 def jouer_son_flechette(type_son, buzzer):
     """
     Joue un effet sonore sur le buzzer selon l'action du jeu de fléchettes ou le besoin.
+    Joue un effet sonore sur le buzzer selon l'action du jeu de fléchettes ou le besoin.
     
     Arguments:
     - type_son (str): L'événement à jouer ("victoire", "touche", ou "rate").
+    - buzzer (Buzzer): L'instance du buzzer pour jouer les sons.
     - buzzer (Buzzer): L'instance du buzzer pour jouer les sons.
     """
     # Dictionnaire contenant les mélodies : (Fréquence en Hz, Durée en secondes)
@@ -197,6 +200,7 @@ def print_target_scan_summary(timestamp, scan):
 
     closest_point = min(valid_points, key=lambda p: p[2])
     quality, angle, distance = closest_point
+    raw_zone = angle_zone_ordre(angle)
     raw_zone = angle_zone_ordre(angle)
     zone = zone_sur_cible(raw_zone)
 
