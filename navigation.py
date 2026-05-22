@@ -3,7 +3,7 @@ import math
 import numpy as np 
 from core.gnss_distance import compute_distance
 from utils.Buzzer import Buzzer
-
+from typing import Callable 
 """
 - Changer les intervalles
 - Changer targets ->  en dico (Callable)
@@ -20,14 +20,14 @@ class Navigation:
     le buzzer de proximité à fréquence variable.
     """
 
-    def __init__(self, target: tuple, buzzer: Buzzer, radius : float = 10):
+    def __init__(self, targets: Callable[str,tuple], buzzer: Buzzer, radius : float = 10):
         """
         Arguments:
-        - target : (latitude, longitude) de la cible en degrés décimaux
+        - targets : (latitude, longitude) de la cible en degrés décimaux
         - buzzer : instance de Buzzer déjà initialisée
         - radius : représente le rayon de recherche
         """
-        self.target = target
+        self.targets = targets
         self.buzzer = buzzer
         self._radius = radius
         self._last_bip_time = 0
@@ -40,21 +40,25 @@ class Navigation:
         - gps : dict {"Timestamp": float,"Latitude": float, "Longitude": float, "ok": bool}
 
         Retourne:
-        - in_zone (bool) : True si distance à la cible < self._radius
+        - in_zone (bool) : True si distance à la cible la plus proche < self._radius
         """
         if not gps["ok"]:
             self.buzzer.stop()
             return False
-        #On garde cette fonction et on l'applique à tous    (dans min distance )
-        distance = compute_distance(
-            (gps["Latitude"], gps["Longitude"]),
-            self.target
-        )
+        #On garde cette fonction et on l'applique à tous (dans min distance )
+        distance_min = 100000
+        for target in self.targets : 
+            d = compute_distance(
+                (gps["Latitude"], gps["Longitude"]),
+                target
+            )
+            if d < distance_min : 
+                distance_min = d 
 
-        in_zone = distance < self._radius
+        in_zone = distance_min < self._radius
 
         if not in_zone:
-            self._bip_proximite(distance)
+            self._bip_proximite(distance_min)
         else:
             self.buzzer.stop()  
         return in_zone
