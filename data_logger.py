@@ -48,33 +48,33 @@ def _gps_loop(self):
     gnss = GNSS(1, GNSS_DEVICE_ADDR)
     gnss.initialisation(GNSS_MODE)
     with open(GPS_CSV_PATH, "w", newline="") as f:
-            writer = csv.DictWriter(
-                f, fieldnames=["Timestamp", "Latitude", "Longitude", "ok"]
-            )
-            writer.writeheader()
- 
-            while self._running:
-                gnss.wait_for_next_scan(timeout=1.0)
- 
-                if not gnss.reception_ok:
-                    continue
- 
-                lat = gnss.latitude.coordinates_DD
-                lon = gnss.longitude.coordinates_DD
- 
-                row = {
-                    "Timestamp": gnss.timestamp,
-                    "Latitude":  lat,
-                    "Longitude": lon,
-                    "ok":        gnss.reception_ok,
-                }
-                last_valid_pos = (lat, lon)
- 
-                writer.writerow(row)
-                f.flush()
- 
-                with self._lock:
-                    self._latest_gps = row
+        writer = csv.DictWriter(
+            f, fieldnames=["Timestamp", "Latitude", "Longitude", "ok"]
+        )
+        writer.writeheader()
+
+        while self._running:
+            gnss.wait_for_next_scan(timeout=1.0)
+
+            if not gnss.reception_ok:
+                continue
+
+            lat = gnss.latitude.coordinates_DD
+            lon = gnss.longitude.coordinates_DD
+
+            row = {
+                "Timestamp": gnss.timestamp,
+                "Latitude":  lat,
+                "Longitude": lon,
+                "ok":        gnss.reception_ok,
+            }
+            last_valid_pos = (lat, lon)
+
+            writer.writerow(row)
+            f.flush()
+
+            with self._lock:
+                self._latest_gps = row
 
 
 
