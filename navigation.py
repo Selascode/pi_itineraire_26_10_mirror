@@ -9,7 +9,7 @@ FREQ_MIN = 200  # fréquence buzzer loin
 FREQ_MAX = 2000 # fréquence buzzer proche
 DISTANCE_SEUILS = [100, 50, 20, 10]
 FREQUENCES      = [400, 800, 1500, 2000]  
-
+INTERVALLES_BIP    = [2.0, 1.0, 0.4, 0.15] 
 class Navigation:
     """
     Calcule si on est dans la zone cible et pilote
@@ -54,11 +54,23 @@ class Navigation:
         return in_zone
 
 
-def _bip_proximite(self, distance: float):
-    for d in DISTANCE_SEUILS: 
-        if d >= distance: 
-            index = DISTANCE_SEUILS.index(d)
-    self.buzzer.play(FREQUENCES[index])
-    self.buzzer.sleep(0.1)
-    self.buzzer.stop()
+    def _calcul_interval(self, distance : float) -> tuple :
+        """
+        Retourne la fréquence et l'intervalle de son en fonction de la distance
+        Objectif : Avoir des bips plus lent plus grave à distance 
+                   Avoir des bips plus rapide plus aigu proche 
+        """
+        for i, seuil in enumerate(DISTANCE_SEUILS): 
+            if distance >= seuil:
+                return FREQUENCES[i], INTERVALLES_BIP[i]
+        #Lorsqu'on est dans le périmètre du QR Code 
+        return FREQUENCES[-1], INTERVALLES_BIP[-1]
 
+    def _bip_proximite(self, distance: float):
+        freq, intervalle = self._calcul_interval(distance)
+
+        if time.time() - self._last_bip_time > intervalle:
+            self.buzzer.play(freq)
+            time.sleep(0.05)
+            self.buzzer.stop()
+            self._last_bip_time = time.time()
