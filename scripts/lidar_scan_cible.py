@@ -35,12 +35,12 @@ def angle_to_zone(angle):
     return min(max(zone, 1), ZONES)
 
 
-def dartboard_zone(zone):
+def zone_sur_cible(zone):
     """Remappe les zones selon l'ordre d'une cible de fléchettes pour 20 secteurs."""
     return ORDRE_ZONES[zone - 1]
 
 
-def print_dartboard():
+def afficher_liste_cible():
     """Affiche une représentation simple de la cible de fléchettes dans le terminal."""
     print("Cible de fléchettes :")
     print("  " + "  ".join(f"{n:>2}" for n in ORDRE_ZONES[:10]))
@@ -72,20 +72,6 @@ def jouer_son_flechette(type_son, buzzer):
             (659.25, 0.15),  # Mi 5
             (784.00, 0.15),  # Sol 5
             (1046.50, 0.60)  # Do 6 (Arpège ascendant joyeux)
-        ],
-        "christophe": [
-            # Rythme calqué sur la voix : J'a-VOUE... c'est-pas-le-BON-heur
-            (329.63, 0.15),  # Mi 4  (J'a - court)
-            (440.00, 0.40),  # La 4  (VOUE - accentué et tenu)
-            
-            (0.1, 0.15),     # Silence (petite pause dramatique)
-            
-            (440.00, 0.15),  # La 4  (c'est - rapide)
-            (392.00, 0.15),  # Sol 4 (pas - rapide)
-            (329.63, 0.10),  # Mi 4  (le - rapide)
-            
-            (293.66, 0.25),  # Ré 4  (BON - marqué)
-            (261.63, 0.60)   # Do 4  (heur - note finale qui redescend)
         ],
         "camion": [
             # Bip de recul de camion : son strident
@@ -199,7 +185,7 @@ def print_target_scan_summary(timestamp, scan):
     closest_point = min(valid_points, key=lambda p: p[2])
     quality, angle, distance = closest_point
     raw_zone = angle_to_zone(angle)
-    zone = dartboard_zone(raw_zone)
+    zone = zone_sur_cible(raw_zone)
 
     mid_range = MAX_DETECTION_RANGE / 2
     mid_tolerance = 25  # 2.5 cm en mm
@@ -257,7 +243,7 @@ def main(save_path=None, final_score=301):
         while remaining_score > 0:
             print(f"\nCoup #{shot_count + 1}")
             print("Points restants :", remaining_score)
-            print_dartboard()
+            afficher_liste_cible()
             print("Appuyez sur le bouton pour démarrer le compte à rebours de 5 secondes...")
 
             button.wait_for_press()
@@ -285,12 +271,12 @@ def main(save_path=None, final_score=301):
                     print(f"Points obtenus : {points}, points restants : {remaining_score}, coups utilisés : {shot_count}")
                     if remaining_score == 0:
                         print(f"Bravo ! Vous avez terminé la partie en {shot_count} coups.")
-                        #jouer_son_flechette("victoire", buzzer)
+                        jouer_son_flechette("victoire", buzzer)
                         break
-                    #jouer_son_flechette("touche", buzzer)
+                    jouer_son_flechette("touche", buzzer)
                 elif points > 0:
                     print(f"Points obtenus : {points}. Trop élevé pour terminer maintenant ! Score inchangé. Coups utilisés : {shot_count}")
-                    #jouer_son_flechette("rate", buzzer)
+                    jouer_son_flechette("rate", buzzer)
             except StopIteration:
                 print("Aucun scan disponible après l'attente.")
                 jouer_son_flechette("rate", buzzer)
