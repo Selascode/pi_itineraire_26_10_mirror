@@ -1,4 +1,4 @@
-import data.comparaison_avec_strava.Comparaison.conversion_gpx as conversion_gpx
+import conversion_gpx
 import pandas
 
 fichier_gpx = "resultats_test/test_gpx.gpx"

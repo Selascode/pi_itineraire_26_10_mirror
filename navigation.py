@@ -4,27 +4,28 @@ import numpy as np
 from core.gnss_distance import compute_distance
 from utils.Buzzer import Buzzer
 
+ZONE_RADIUS_M = 10   # seuil en mètres pour considérer qu'on est dans la zone
 FREQ_MIN = 200  # fréquence buzzer loin
 FREQ_MAX = 2000 # fréquence buzzer proche
-DISTANCE_SEUILS = [1000, 50, 20, 10]
+DISTANCE_SEUILS = [100, 50, 20, 10]  
 FREQUENCES      = [400, 800, 1500, 2000]  
-INTERVALLES_BIP    = [2.0, 1.0, 0.4, 0.15] 
+INTERVALS     = [2.0, 1.0, 0.4, 0.15]  
+
+
 class Navigation:
     """
     Calcule si on est dans la zone cible et pilote
     le buzzer de proximité à fréquence variable.
     """
 
-    def __init__(self, target: tuple, buzzer: Buzzer, radius : float = 10):
+    def __init__(self, target: tuple, buzzer: Buzzer):
         """
         Arguments:
         - target : (latitude, longitude) de la cible en degrés décimaux
         - buzzer : instance de Buzzer déjà initialisée
-        - radius : représente le rayon de recherche
         """
         self.target = target
         self.buzzer = buzzer
-        self._radius = radius
         self._last_bip_time = 0
 
     def update(self, gps: dict) -> bool:
@@ -35,7 +36,7 @@ class Navigation:
         - gps : dict {"Timestamp": float,"Latitude": float, "Longitude": float, "ok": bool}
 
         Retourne:
-        - in_zone (bool) : True si distance à la cible < self._radius
+        - in_zone (bool) : True si distance à la cible < ZONE_RADIUS_M
         """
         if not gps["ok"]:
             self.buzzer.stop()
@@ -46,29 +47,30 @@ class Navigation:
             self.target
         )
 
-        in_zone = distance < self._radius
+        in_zone = distance < ZONE_RADIUS_M
 
         if not in_zone:
-            self._bip_proximite(distance)
+            self._play_proximity_bip(distance)
         else:
             self.buzzer.stop()  
+
         return in_zone
 
-
-    def _calcul_interval(self, distance : float) -> tuple :
+    def _compute_interval(self, distance: float) -> tuple:
         """
-        Retourne la fréquence et l'intervalle de son en fonction de la distance
-        Objectif : Avoir des bips plus lent plus grave à distance 
-                   Avoir des bips plus rapide plus aigu proche 
+        Retourne (frequence_hz, intervalle_s) selon la distance.
+        Principe : on parcourt les seuils du plus grand au plus petit,
+        on retourne le premier qui correspond.
         """
-        for i, seuil in enumerate(DISTANCE_SEUILS): 
+        for i, seuil in enumerate(DISTANCE_SEUILS):
             if distance >= seuil:
-                return FREQUENCES[i], INTERVALLES_BIP[i]
-        #Lorsqu'on est dans le périmètre du QR Code 
-        return FREQUENCES[-1], INTERVALLES_BIP[-1]
+                return FREQUENCES[i], INTERVALS[i]
+            
+        return FREQUENCES[-1], INTERVALS[-1]
 
-    def _bip_proximite(self, distance: float):
-        freq, intervalle = self._calcul_interval(distance)
+
+    def _play_proximity_bip(self, distance: float):
+        freq, intervalle = self._compute_interval(distance)
 
         if time.time() - self._last_bip_time > intervalle:
             self.buzzer.play(freq)

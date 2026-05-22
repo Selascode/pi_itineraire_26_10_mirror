@@ -250,13 +250,6 @@ def main(save_path=None, final_score=301):
             button.wait_for_release()
             print("Bouton pressé, lancement du compte à rebours...")
 
-            # Vider les scans accumulés pendant l'attente pour en avoir un frais
-            for _ in range(3):
-                try:
-                    next(scan_iterator)
-                except StopIteration:
-                    break
-
             for remaining in range(5, 0, -1):
                 print(f"Affichage dans {remaining} seconde(s)...", end="\r", flush=True)
                 time.sleep(1)
