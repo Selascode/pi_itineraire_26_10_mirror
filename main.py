@@ -9,9 +9,14 @@ from utils.Buzzer import Buzzer
 from data_logger import DataLogger
 from navigation import Navigation
 from utils.qr_code import attendre_et_verifier_qr
+from jeu import jeu
+
 
 in_zone      = False
 qr_validated = False
+
+navigation = Navigation()
+balises = navigation.target
 
 
 def main():
@@ -24,6 +29,12 @@ def main():
 
     logger.start()   # lancement du thread
 
+    etape = 0
+    n = len(balises)
+
+    est_dans_la_zone = False
+    #à modifier, une fonction devra donner la valeur de si c'est dans la zone ou pas
+    """
     try:
         while not qr_validated:
             #1 Récupérations des données gps
@@ -54,6 +65,13 @@ def main():
     finally:
         logger.stop()
         buzzer.cleanup()
+    """
+
+    while etape < n:
+        if est_dans_la_zone and jeu:
+            etape = etape + 1
+    print("Gagné")
+
 
 
 if __name__ == "__main__":
