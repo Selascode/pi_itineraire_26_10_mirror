@@ -6,7 +6,7 @@ from utils.Buzzer import Buzzer
 from typing import Callable 
 """
 - Changer les intervalles
-- Changer targets ->  en dico (Callable)
+- Changer targets ->  en dico-> targets = [{"lat": float, "lon": float, "qr": str}, ...]
 - 
 """
 FREQ_MIN = 200  # fréquence buzzer loin
@@ -46,23 +46,30 @@ class Navigation:
             self.buzzer.stop()
             return False
         #On garde cette fonction et on l'applique à tous (dans min distance )
-        distance_min = 100000
-        for target in self.targets : 
-            d = compute_distance(
-                (gps["Latitude"], gps["Longitude"]),
-                target
+        balise_proche = min(
+            self.targets,
+            key=lambda x : compute_distance(
+                (gps["Latitude"],gps["Longitude"]),
+                (x["Latitude"],x["Longitude"])
             )
-            if d < distance_min : 
-                distance_min = d 
+        )
 
-        in_zone = distance_min < self._radius
+        distance_plus_proche = compute_distance(
+            (gps["Latitude"], gps["Longitude"]),
+            (balise_proche["Latitude"], balise_proche["Longitude"])
+        )
+    
+        in_zone = distance_plus_proche < self._radius
 
         if not in_zone:
             self._bip_proximite(distance_min)
         else:
             self.buzzer.stop()  
-        return in_zone
+        return in_zone, plus
 
+    def valider_balises(self, balise : dict):
+        """Retire la balise validée"""
+        self.targets = [t for t in self.targets if t != balise]
 
     def _calcul_interval(self, distance : float) -> tuple :
         """
