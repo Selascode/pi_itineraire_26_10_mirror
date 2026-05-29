@@ -86,4 +86,4 @@ def generer_carte(targets, rayon):
         ).add_to(m)
 
     m.save("preview_mission.html")
-   
+    webbrowser.open("file://" + os.path.abspath("preview_mission.html"))
